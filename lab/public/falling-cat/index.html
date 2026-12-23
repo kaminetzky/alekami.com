@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cat Learns to Land</title>
+<meta name="description" content="A cat that has never landed on its feet, dropped upside down with nothing to push against. It works it out while you watch.">
+<meta name="theme-color" content="#8fd3cd">
+<meta property="og:title" content="The Cat Learns to Land">
+<meta property="og:description" content="Drop it upside down. It has nothing to push against and its total spin is zero all the way down. It is about to turn over anyway.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238fd3cd'/%3E%3Cg transform='rotate(180 32 33)'%3E%3Cpath d='M12 8l12 11h16L52 8v26c0 13-9 21-20 21S12 47 12 34z' fill='%232b2638'/%3E%3Ccircle cx='23' cy='33' r='6.5' fill='%23f7c948'/%3E%3Ccircle cx='41' cy='33' r='6.5' fill='%23f7c948'/%3E%3Ccircle cx='23' cy='33' r='3.4' fill='%232b2638'/%3E%3Ccircle cx='41' cy='33' r='3.4' fill='%232b2638'/%3E%3Cellipse cx='32' cy='46' rx='9' ry='6' fill='%23fbeed6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <div id="world">
+  <canvas id="room" aria-hidden="true"></canvas>
+  <canvas id="back" aria-hidden="true"></canvas>
+  <canvas id="cat" aria-hidden="true"></canvas>
+  <canvas id="front" aria-hidden="true"></canvas>
+  <div id="grab" tabindex="0" role="application" aria-label="The cat. Arrow keys turn it, Q and E roll it, Space drops it, plus and minus change the height."></div>
+  <h1><span>The Cat</span> <span>Learns</span> <span>to Land</span></h1>
+  <div id="falls" role="group" aria-label="Earlier falls. Choose one to walk through it slowly."></div>
+  <button class="thing" id="moon" aria-pressed="false"><span>The Moon</span></button>
+  <button class="thing" id="bowl" aria-pressed="false"><span>Dinner</span></button>
+  <button class="thing" id="wool" aria-pressed="false"><span>Wool</span></button>
+  </div>
+  <p id="say" role="status"></p>
+  <div id="walk" hidden>
+    <input id="time" type="range" min="0" max="1000" value="0" aria-label="Walk through the fall">
+    <button id="done">Back to the cat</button>
+  </div>
+  <nav>
+    <button id="how" aria-expanded="false" aria-controls="note">How?</button>
+    <button id="sound" aria-pressed="false">Sound off</button>
+    <a href="../" aria-label="Back to the collection">More</a>
+  </nav>
+  <aside id="note" hidden>
+    <button id="shut" aria-label="Close">Close</button>
+    <p>A falling cat has nothing to push on, so its total spin stays what it was when the hands let go: zero. Whatever spin the front half has, the back half has the opposite.</p>
+    <p>But a cat can change shape. Bent in the middle, both halves can roll the same way, each about its own length, while the bend swings round the other way. The two cancel. Then the cat straightens out, and it is the other way up. Legs and tail help a little.</p>
+    <p>Marey photographed it in 1894, and many physicists still said the cat must be pushing off the hands. Kane and Scher worked out the mechanics in 1969. This cat found its own way, by practising falls on your machine since you opened the page.</p>
+    <p class="small">A simplified cat: two halves, a spine, legs in pairs, a tail, no air. Shown slower than life. Spin is in kg m² per second. The cushion is very soft.</p>
+  </aside>
+</main>
+<noscript><p style="padding:2em;font:20px sans-serif">The cat needs JavaScript to fall.</p></noscript>
+<script src="model.js"></script>
+<script src="cat.js"></script>
+<script src="room.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

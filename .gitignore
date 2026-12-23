@@ -6,3 +6,5 @@ site/
 .claude/
 .DS_Store
 node_modules/
+# Rules for one computer only
+*.local.mjs

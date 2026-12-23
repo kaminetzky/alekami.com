@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nothing here</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f2d63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2d63'/%3E%3Cpath d='M0 24H7C12 24 15 17 14 11S6 8 9 14 19 24 32 24' fill='none' stroke='%23fdf0d5' stroke-width='2.6'/%3E%3Ccircle cx='23.5' cy='10' r='4' fill='%23fdf0d5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #141d45; }
+  body { min-height: 100dvh; position: relative; overflow: hidden; color: #fdf0d5; font: 500 1.05rem/1.45 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif; background: linear-gradient(#1f2d63 var(--at, 55dvh), #141d45 0); padding: calc(var(--at, 55dvh) + 2.2rem) clamp(24px, 6vw, 88px) 2rem; }
+  h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.12; letter-spacing: -.012em; font-weight: 900; }
+  p { margin-top: .6rem; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 3px solid; outline-offset: 4px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>The line got lost here.</h1>
+<p>There is no page at this address. <a href="/">Go back to the start of it</a>.</p>
+<script type="module">
+import { Row, listen } from "/line.js";
+// A tangle: the line wanders about, a little differently for everyone, and still finds its way out.
+let seed = Math.random() * 1e9 | 0; const random = () => { seed = seed * 1664525 + 1013904223 | 0; return (seed >>> 0) / 2 ** 32; };
+const way = ["-40,0 -20,0 0,3"]; for (let i = 1, a = random() * 6; i < 26; i++) { a += 1.1 + random() * 1.7; const q = 34 + 44 * random(); way.push(`${(100 + Math.cos(a) * q * 1.25).toFixed(0)},${(84 + Math.sin(a) * q).toFixed(0)}`); } way.push("200,4 222,0 240,0");
+let rows = [], first = true;
+function layout() {
+  const width = innerWidth, sky = Math.round(innerHeight * .55), scale = Math.min((sky - 60) / 165, (width - 60) / 290); document.body.style.setProperty("--at", sky + "px");
+  rows = [new Row(document.body, { width, sky, ink: "#fdf0d5", items: [{ text: way.join(" "), x: Math.max(50 * scale, width * .5 - 100 * scale), scale }] })];
+  if (first) rows[0].draw(.2, 2600); first = false;
+}
+layout(); addEventListener("resize", layout); listen(() => rows);
+</script>
+</body>
+</html>

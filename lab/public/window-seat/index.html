@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Window Seat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Somewhere an airplane is flying along the edge of the night. This is the view from its window, with the Sun, the Moon and the stars where they really are right now.">
+<meta name="theme-color" content="#15110e">
+<meta property="og:title" content="Window Seat">
+<meta property="og:description" content="Somewhere an airplane is flying along the edge of the night. Lift the shade.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23334a6b'/%3E%3Cstop offset='.5' stop-color='%23f3b26a'/%3E%3Cstop offset='.56' stop-color='%23c4633a'/%3E%3Cstop offset='1' stop-color='%23352c38'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' width='24' height='32' rx='10' fill='%238b8074'/%3E%3Crect x='7' y='3' width='18' height='26' rx='7.5' fill='url(%23g)'/%3E%3Ccircle cx='14' cy='16' r='2.4' fill='%23fff3d2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="render.js">
+<link rel="modulepreload" href="shaders.js">
+<link rel="modulepreload" href="astro.js">
+<link rel="modulepreload" href="places.js">
+</head>
+<body>
+<h1 class="hidden">Window Seat</h1>
+<main>
+  <canvas id="view" tabindex="0" role="img" aria-label="The view from an airplane window. Up and down arrows move the shade. Hold the space bar to let time pass."></canvas>
+  <a id="home" href="../" aria-label="Back to the collection">
+    <svg viewBox="0 0 20 26" width="15" height="20" aria-hidden="true"><rect x="1" y="1" width="18" height="24" rx="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8.5 7.5 13 12 17.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <div id="card">
+    <p id="route"></p>
+    <p id="seat"></p>
+    <p id="note" aria-live="polite"></p>
+  </div>
+  <p id="hint"></p>
+  <p id="clock" aria-hidden="true"></p>
+  <nav id="controls" aria-label="Flight">
+    <button id="now" type="button" hidden>Back to now</button>
+    <button id="side" type="button">Other side</button>
+    <button id="change" type="button" aria-expanded="false" aria-controls="ticket">Another flight</button>
+    <button id="sound" type="button" aria-pressed="false">Sound</button>
+  </nav>
+  <form id="ticket" hidden aria-label="Choose a flight">
+    <p class="lead">Is somebody you know up there?</p>
+    <div class="row">
+      <label>From <select id="from"></select></label>
+      <label>To <select id="to"></select></label>
+      <label>Left at <input id="left" type="time" required></label>
+    </div>
+    <p id="answer" role="status"></p>
+    <div class="acts">
+      <button type="submit">Sit next to them</button>
+      <button type="button" id="any">Surprise me</button>
+      <button type="button" id="close">Close</button>
+    </div>
+    <p class="fine">The Sun, the Moon, the planets, the bright stars and the route are where they really are. The clouds, the coastlines up close and the small lights are made up.</p>
+  </form>
+</main>
+<noscript><p class="plain">This window needs JavaScript to open.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -15,6 +15,8 @@ Drag, or use the arrow keys or WASD, to hand fly. Like a yoke: down or back pull
 
 Everything is plain JavaScript, WebGL and Canvas: no libraries, frameworks or build step beyond copying files.
 
+There is also [a lab](lab/): small websites with one idea each, at [lab.alekami.com](https://lab.alekami.com).
+
 ## The gallery
 
 [index.html](index.html) is a gallery of the 59 options I built while designing the site, from a Matrix rain and a working terminal to a training race where four learning methods (a genetic algorithm, evolution strategies, the cross-entropy method and backprop) each fly a quarter of the name. Each option is a standalone page in [options/](options/); the live site is [options/56-backprop.html](options/56-backprop.html).

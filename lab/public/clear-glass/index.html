@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clear Glass</title>
+<meta name="description" content="A block of clear glass. Its shadow is a picture. Write a word and the glass is ground until the sun writes it on the table.">
+<meta name="theme-color" content="#c3c2bd">
+<meta property="og:title" content="Clear Glass">
+<meta property="og:description" content="A block of clear glass. Its shadow is a picture. Write a word and the sun writes it on the table.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c9c8c2'/%3E%3Cpath d='M12 15h16l-5 12H7z' fill='%236f7680'/%3E%3Cpath d='M14.5 17.5h10l-3 7h-10z' fill='%23fff6dd'/%3E%3Cpath d='M7 5h16l-3 8H4z' fill='%23dff0e8' stroke='%232f7a62' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<h1 class="hidden">Clear Glass</h1>
+<canvas id="c" tabindex="0" role="application" aria-label="A block of clear glass above a white table in the sun, and the light it throws. Arrow keys turn the glass, plus and minus raise and lower it."></canvas>
+<canvas id="pencil" aria-hidden="true"></canvas>
+<a id="home" href="../" aria-label="Back to the lab">Lab</a>
+<div id="lift" role="slider" tabindex="0" aria-label="Height of the glass above the table" aria-orientation="vertical" aria-valuemin="5" aria-valuemax="21" aria-valuenow="16">
+  <svg viewBox="0 0 64 132" aria-hidden="true"><path class="table" d="M4 122.5h56"/><path class="stem" d="M32 122V60"/><rect class="block" x="13" y="-2.5" width="38" height="5" rx=".8"/></svg>
+  <span id="cm">16 cm</span>
+</div>
+<section id="panel">
+  <p id="line" aria-live="polite"><span>This is a piece of clear glass.</span> <span>That is its shadow.</span></p>
+  <form id="form" autocomplete="off">
+    <input id="word" type="text" maxlength="24" placeholder="Write a word" aria-label="Write a word for the sun to write" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <div id="acts">
+      <button type="button" id="draw">Draw instead</button>
+      <button type="button" id="send" hidden>Send it</button>
+      <button type="button" id="stl" title="An STL file for a milling machine. Never tried in a real workshop.">Save the glass</button>
+    </div>
+  </form>
+</section>
+<noscript><p class="plain">The glass needs JavaScript to hold it up.</p></noscript>
+</body>
+</html>

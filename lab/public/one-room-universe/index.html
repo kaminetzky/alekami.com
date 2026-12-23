@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Room Universe</title>
+<meta name="description" content="This universe is one room big. Throw a paper plane out of the door and it hits you in the back of the head.">
+<meta name="theme-color" content="#1f6f6e">
+<meta property="og:title" content="One Room Universe">
+<meta property="og:description" content="Throw a paper plane out of the door and it hits you in the back of the head.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2326807e' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23f0e4ca' d='M5 4h22v28H5z'/%3E%3Cpath fill='%23e2a63a' d='M7 6h18v26H7z'/%3E%3Cpath fill='%23f0e4ca' d='M11 12h10v20H11z'/%3E%3Cpath fill='%23e25c44' d='M12 13h8v19h-8z'/%3E%3Cpath fill='%2322303a' d='M12 20h8l-1.6-1.4V16h-4.8v2.600z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Reenie+Beanie&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="shaders.js">
+</head>
+<body>
+<h1 class="unseen">One Room Universe</h1>
+<div id="flat">
+  <svg viewBox="45 3 368 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><clipPath id="door"><path d="M146 70h108v175H146z"/></clipPath><g id="r0"><path fill="#26807e" d="M-200-200h800v450h-800z"/><path fill="#e3b67f" d="M-200 245h800v300h-800z"/><path fill="#f0e4ca" d="M-200 238h338v7h-338zm462 0h338v7h-338zM138 62h124v183h-8V70H146v175h-8z"/><path fill="#1f6f6e" d="M146 70h108v175H146z"/><circle cx="304" cy="66" r="22" fill="#f6edd8"/><path stroke="#22303a" stroke-width="3" stroke-linecap="round" fill="none" d="M304 52v14l9 6"/><path fill="#fbf3dc" d="m283 104 47 2-2 48-47-2z"/><path stroke="#22303a" stroke-width="2.500" stroke-linecap="round" fill="none" d="m290 117 30 1m-31 11 26 1m-27 11 31 1"/><path fill="#2c7a56" d="M88 190c-30-10-36-34-34-44 20 6 34 22 34 44zm0-8c22-12 30-34 26-48-18 8-28 26-26 48zm-1-26c-14-14-14-34-6-46 12 12 14 30 6 46z"/><path fill="#f4ecdc" d="M68 204h40l-6 34H74z"/></g>
+    <g id="you"><path fill="#303c48" d="M183 222h13v34h-13zm21 0h13v34h-13z"/><path fill="#7a3e28" d="M181 252h16v8h-16zm22 0h16v8h-16z"/><path fill="#e2a63a" d="M180 150q20-9 40 0l9 18 4 34-9 1-4-24 8 50h-56l8-50-4 24-9-1 4-34z"/><path fill="#563020" d="M187 124h26v14q-13 12-26 0z"/><path fill="#e25c44" d="M184 141q16 6 32 0v9q-10 4-20 3v32h-11v-34z"/><path fill="#22424e" d="M189 104q11-5 22 0l3 17q12 0 12 3-26 5-52 0 0-3 12-3z"/><path fill="#e25c44" d="m211 118 5-26 3 1-4 26z"/></g>
+    <g id="r1"><use href="#r0"/><g clip-path="url(#door)"><g transform="translate(104 58) scale(.48)"><use href="#r0"/><use href="#you"/></g></g></g>
+    <g id="r2"><use href="#r0"/><g clip-path="url(#door)"><g transform="translate(104 58) scale(.48)"><use href="#r1"/><use href="#you"/></g></g></g>
+    <g id="r3"><use href="#r0"/><g clip-path="url(#door)"><g transform="translate(104 58) scale(.48)"><use href="#r2"/><use href="#you"/></g></g></g>
+    <g id="r4"><use href="#r0"/><g clip-path="url(#door)"><g transform="translate(104 58) scale(.48)"><use href="#r3"/><use href="#you"/></g></g></g></defs>
+    <use href="#r4"/>
+  </svg>
+  <p hidden>This universe is one room big: look out of the door and you see your own back. Walking around in it needs WebGL 2, which is missing here.</p>
+</div>
+<script>if (innerHeight > innerWidth) document.querySelector("#flat svg").setAttribute("viewBox", "138 -32 148 321");</script>
+
+<canvas id="view" tabindex="0" aria-label="A small sunny room. Through the open door ahead is the same room, and you, seen from behind. Arrow keys walk and turn, space throws a paper plane, R raises your arm."></canvas>
+
+<p id="say" role="status"></p>
+<p id="hint" aria-hidden="true"></p>
+
+<nav>
+  <a href="../" aria-label="Back to the collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></a>
+  <span></span>
+  <button id="sound" aria-label="Turn sound off" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500v5h3.500L13 18V6L8.500 9.500z"/><path class="w" d="M16 9.200c1.400 1.600 1.400 4 0 5.600M18.600 7c2.500 2.900 2.500 7.100 0 10"/><path class="x" d="m16.200 9.700 4.600 4.600m0-4.600-4.600 4.600"/></svg></button>
+  <button id="how" aria-label="How this works" aria-expanded="false" aria-controls="about">?</button>
+</nav>
+<button id="throw" aria-label="Throw the paper plane"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff8e8" d="M28 5 3 14.500l8 3.500z"/><path fill="#e9c9a0" d="m28 5-17 13 1.500 8.500 3.800-6.200z"/><path fill="#fff8e8" d="M28 5 16.300 20.300 23 24z"/></svg></button>
+
+<section id="about" hidden aria-label="How this works">
+  <p>The front door leads to the back of the same room. The glass floor leads to its own skylight. The coral door does the same with a twist: it swaps left and right.</p>
+  <p>There is one room and one of you. Every repeat you see is light going round once more. The space is flat and finite, and it has no edge. Mathematicians call it a Klein bottle times a circle.</p>
+  <p>Two cheats. Light here takes no time, so your repeats keep up with you; really they would lag, by 15 billionths of a second per lap. And the sunlight is borrowed: a universe this small has no outside to keep a sun in.</p>
+  <p>The real sky was checked. If space closed up on itself within the part we can see, the oldest light would show the same patterns in two places. Surveys with the WMAP and Planck satellites found no such pairs.</p>
+  <button>Close</button>
+</section>
+<script type="module" src="main.js"></script>
+</body>
+</html>

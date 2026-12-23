@@ -1,0 +1,50 @@
+:root { --ink: #f4efe2; --dim: #b9b5aa; --pad: clamp(18px, 2.6vmin, 40px); --small: clamp(15px, .5vmin + 10.5px, 21px); --big: clamp(20px, 1.1vmin + 14px, 34px); --num: clamp(22px, 1.2vmin + 12px, 34px);
+  --l: calc(var(--pad) + env(safe-area-inset-left)); --r: calc(var(--pad) + env(safe-area-inset-right));
+  --t: calc(var(--pad) + env(safe-area-inset-top)); --b: calc(var(--pad) + env(safe-area-inset-bottom)); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+body { font: 300 19px/1.4 Spectral, "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif; color: var(--ink);
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+canvas:focus-visible { outline: 1px solid rgb(244 239 226 / .16); outline-offset: -6px; animation: focus 3.5s ease-in; }
+@keyframes focus { 0%, 60% { outline-color: rgb(244 239 226 / .8); } }
+.holding canvas { cursor: grabbing; }
+
+header { position: fixed; top: calc(var(--t) - 10px); left: calc(var(--l) - 12px); right: calc(var(--r) - 12px); display: flex; justify-content: space-between; pointer-events: none; }
+header > a, header > button { pointer-events: auto; } .gap { flex: 1; } [hidden] { display: none !important; }
+a, button { color: var(--ink); font: inherit; font-size: var(--small); background: none; border: 0; padding: 0 12px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; cursor: pointer; text-decoration: none; border-radius: 2px; text-shadow: 0 0 10px #000, 0 0 3px #000; -webkit-tap-highlight-color: transparent; }
+#home { justify-content: center; } #home svg { fill: none; stroke: currentColor; stroke-width: 1.4; filter: drop-shadow(0 0 3px #000); margin-left: -8px; }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-offset: -4px; }
+
+#line { position: fixed; left: var(--l); right: var(--r); bottom: calc(var(--b) + 3.5 * var(--num)); text-align: center; font-size: var(--big); line-height: 1.32; text-wrap: balance; opacity: 0; transition: opacity .6s ease-in; pointer-events: none; text-shadow: 0 0 18px rgb(0 0 0 / .9), 0 0 4px rgb(0 0 0 / .7); }
+#line span { display: inline-block; text-wrap: balance; }
+#line.on { opacity: 1; transition: opacity 1.1s ease-out; }
+
+#clocks { position: fixed; left: var(--l); right: var(--r); bottom: calc(var(--b) - 4px); display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; text-shadow: 0 0 10px #000, 0 0 3px #000; opacity: 0; transition: opacity 2s 1.4s; }
+.falling #clocks, .over #clocks { opacity: 1; }
+#clocks div:last-child { text-align: right; } #clocks div:last-child dd { justify-content: flex-end; }
+dt { font-size: var(--small); color: var(--ink); line-height: 1.3; }
+dd { font-size: var(--num); line-height: 1.15; font-weight: 300; display: flex; font-feature-settings: "lnum"; }
+dd i { font-style: normal; width: .56em; text-align: center; } dd i.p { width: .28em; }
+
+#end { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; visibility: hidden; padding: var(--t) var(--r) var(--b) var(--l); }
+#end > * { opacity: 0; transition: opacity 1.8s; }
+.over #end { visibility: visible; }
+.last { font-size: calc(var(--big) * 1.16); }
+.said #end .last { opacity: 1; }
+#again { margin-top: 26px; font-size: calc(var(--big) * .86); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: rgb(244 239 226 / .45); visibility: hidden; }
+#again:hover { text-decoration-color: currentColor; }
+.again #end #again { opacity: 1; visibility: visible; } .again #end .note { opacity: 1; }
+.note { font-size: var(--small); color: var(--dim); max-width: 25em; text-wrap: balance; margin-top: 40px; }
+.noscript { position: fixed; inset: 0; display: grid; place-content: center; }
+
+
+/* wherever there is room, the words sit between the clocks and leave the picture alone */
+@media (min-width: 980px), (max-height: 520px) and (min-width: 600px) {
+  #line { bottom: calc(var(--b) - 2px); left: calc(var(--l) + 14.5 * var(--small)); right: calc(var(--r) + 14.5 * var(--small)); }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  #line { font-size: 19px; line-height: 1.25; }
+  #again { margin-top: 10px; } .note { margin-top: 14px; }
+}
