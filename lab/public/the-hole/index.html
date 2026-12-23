@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Hole in Your Eye</title>
+<meta name="description" content="Close one eye, look at the cross, and a fat red dot disappears while it is still on the screen. Then trace the hole it fell into, and learn how far away your face is.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="The Hole in Your Eye">
+<meta property="og:description" content="Close one eye and look at the cross. The red dot will disappear. It never leaves the screen.">
+<meta property="og:image" content="https://lab.alekami.com/cards/the-hole.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Cpath d='M12 24v16M4 32h16' stroke='%23000' stroke-width='5'/%3E%3Ccircle cx='44' cy='34' r='17' fill='%23e91812'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" data-scene="find">
+  <svg id="art" role="img" aria-label="A black cross and a red dot that moves slowly away from it and back.">
+    <defs>
+      <pattern id="stripes" patternUnits="userSpaceOnUse" width="26" height="26"><rect width="5" height="26"/></pattern>
+    </defs>
+    <rect id="flood" width="0" height="0"/>
+    <g id="wall"><rect id="paper" fill="url(#stripes)"/></g>
+    <g id="king"></g>
+    <rect id="floor"/>
+    <g id="mine"></g>
+    <g id="rooms"></g>
+    <ellipse id="ring" fill="none"/>
+    <circle id="dot" class="red" r="0"/>
+    <g id="card"></g>
+    <path id="cross"/>
+  </svg>
+  <p id="say" aria-live="polite"></p>
+  <h1 id="big" aria-live="polite"><span class="line"><span>The h<i>o</i>le</span></span><span class="line"><span>in your eye</span></span></h1>
+  <div id="caps"></div>
+  <div id="act"></div>
+  <nav>
+    <button id="other">Other eye</button>
+    <button id="why" aria-expanded="false" aria-controls="note">Why</button>
+    <a href="../" aria-label="Back to the lab">Lab</a>
+  </nav>
+  <aside id="note" hidden>
+    <button id="shut">Close</button>
+    <div>
+      <p>The nerve leaves the back of each eye through a spot that has nothing to see with.</p>
+      <p>The hole lies toward the outside: to the right for the right eye, to the left for the left. So each eye covers for the other. Close one, and your brain paints the gap with whatever is around it.</p>
+      <p>Edme Mariotte reported it in 1668. A window post in front of one eye is enough to open the hole again. That is one reason pilots are taught to move their heads and look around it.</p>
+      <p class="small">This is not a medical test. The distance is an estimate from an average eye, whose hole lies 15.7° from the centre of sight.</p>
+    </div>
+  </aside>
+</main>
+<div class="edge"></div><div class="edge foot"></div>
+<noscript><p class="none">The dot needs JavaScript to move. Your hole works without it.</p></noscript>
+<script src="eye.js"></script>
+<script src="draw.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

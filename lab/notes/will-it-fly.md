@@ -53,3 +53,5 @@
 - Shapes made of a bare arched line are hard to trim, as they are in life: too fast and they tuck under.
 - Lift at small angles differs by 10 to 15 percent between two surveys of the same shape. A longer survey would fix it and cost seconds.
 - Near the wall in a close fall the rock looks a little polished.
+
+**Edges of an iPhone.** Safari paints the areas behind its bars in the colour of whatever is fixed at the edges of the window, so thin strips (`.edge`) hand it the colour of the sky and the snow.

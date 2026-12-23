@@ -68,3 +68,5 @@ Checked by eye against the model: right bank lifts the right end of the horizon 
 ## Not done
 
 - A turn to fly in the second flight, which would keep the body wrong for longer.
+
+**Edges of an iPhone.** Safari paints the areas behind its bars in the colour of whatever is fixed at the edges of the window, so thin strips (`.edge`) hand it the colour of the instrument panel.
