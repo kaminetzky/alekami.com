@@ -183,12 +183,13 @@ function layout() {
 }
 
 // ---- the shade, with a little weight
-let shade = 0.032, shadeV = 0, shadeT = 0.032, grabbing = false, adapt = 3, autoOpen = true, ready = false, fade = 0;
+let shade = 0.032, shadeV = 0, shadeT = 0.032, grabbing = false, adapt = 3, autoOpen = true, ready = false, fade = 0, opened = false;
 function moveShade(dt) {
   if (grabbing) return;
   const k = calm ? 5 : 6.5, c = calm ? 5.2 : 4.4;
   shadeV += ((shadeT - shade) * k - shadeV * c) * dt;
   shade += shadeV * dt;
+  if (shade > 0.5) opened = true;
   if (shade > 1) { shade = 1; shadeV *= -0.12; }
   if (shade < 0) { shade = 0; shadeV *= -0.12; }
   if (Math.abs(shadeT - shade) < 0.0006 && Math.abs(shadeV) < 0.002) { shade = shadeT; shadeV = 0; }
@@ -348,7 +349,7 @@ const release = (e) => {
     const tapped = !grabbing;
     grabbing = false;
     if (tapped) { if (shade < 0.5) setShade(1); }
-    else { const v = clamp(performance.now() - (ptr.t || 0) < 90 ? ptr.v : 0, -4, 4); shadeV = v; const aim = shade + v * 0.22; shadeT = aim > 0.82 ? 1 : aim < 0.1 ? 0 : clamp(aim, 0, 1); }
+    else { const v = clamp(performance.now() - (ptr.t || 0) < 90 ? ptr.v : 0, -4, 4); shadeV = v; const aim = shade + v * 0.22; shadeT = aim > 0.82 || (!opened && aim < 0.3) ? 1 : aim < 0.1 ? 0 : clamp(aim, 0, 1); }      // the first touch never leaves it shut
   }
   ptr = null; wake();
 };
