@@ -17,7 +17,7 @@ trap finish EXIT
 until curl -s -o /dev/null "http://localhost:$PORT/"; do sleep .2; done
 xcrun simctl boot "$DEVICE" 2>/dev/null
 xcrun simctl bootstatus "$DEVICE" >/dev/null 2>&1
-[ "$WAS" = 0 ] && { xcrun simctl openurl "$DEVICE" "http://localhost:$PORT/404.html"; sleep 5; }      # the first page after a cold start often fails to load
+[ "$WAS" = 0 ] && { xcrun simctl openurl "$DEVICE" "http://localhost:$PORT/404.html"; sleep 10; }      # Safari needs a moment after a cold start, or the first page fails to load
 for item in "$@"; do
   page=${item%%:*}; wait=${item#*:}; [ "$wait" = "$item" ] && wait=$WAIT
   [ "$page" = / ] && { path=/; name=index; } || { path="/$page/"; name=$(echo "$page" | sed 's#[^A-Za-z0-9-]#_#g'); }

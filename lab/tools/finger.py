@@ -18,4 +18,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         print(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8", "replace"), flush=True)
         self.send(b"", "text/plain")
 
-http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, *a): pass      # Safari drops connections all the time, that is not worth a page of text
+
+Server(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
