@@ -2,39 +2,6 @@
 
 // name | code (only for the ones with flights) | lat | lon | time zone | size 0 to 3
 const RAW = `
-Santiago|SCL|-33.45|-70.67|America/Santiago|3
-Buenos Aires|EZE|-34.61|-58.40|America/Argentina/Buenos_Aires|3
-São Paulo|GRU|-23.55|-46.63|America/Sao_Paulo|3
-Rio de Janeiro|GIG|-22.91|-43.20|America/Sao_Paulo|3
-Brasília|BSB|-15.79|-47.88|America/Sao_Paulo|2
-Recife|REC|-8.05|-34.90|America/Recife|2
-Fortaleza|FOR|-3.73|-38.52|America/Fortaleza|2
-Lima|LIM|-12.05|-77.04|America/Lima|3
-Quito|UIO|-0.18|-78.47|America/Guayaquil|2
-Bogotá|BOG|4.71|-74.07|America/Bogota|3
-Caracas|CCS|10.49|-66.88|America/Caracas|2
-La Paz|LPB|-16.50|-68.15|America/La_Paz|2
-Montevideo|MVD|-34.90|-56.16|America/Montevideo|2
-Panama City|PTY|8.98|-79.52|America/Panama|2
-Mexico City|MEX|19.43|-99.13|America/Mexico_City|3
-Cancún|CUN|21.16|-86.85|America/Cancun|1
-Havana|HAV|23.11|-82.37|America/Havana|2
-Miami|MIA|25.76|-80.19|America/New_York|3
-Atlanta|ATL|33.75|-84.39|America/New_York|3
-New York|JFK|40.71|-74.01|America/New_York|3
-Boston|BOS|42.36|-71.06|America/New_York|2
-Washington|IAD|38.91|-77.04|America/New_York|3
-Toronto|YYZ|43.65|-79.38|America/Toronto|3
-Montreal|YUL|45.50|-73.57|America/Toronto|2
-Chicago|ORD|41.88|-87.63|America/Chicago|3
-Dallas|DFW|32.78|-96.80|America/Chicago|3
-Houston|IAH|29.76|-95.37|America/Chicago|3
-Denver|DEN|39.74|-104.99|America/Denver|2
-Los Angeles|LAX|34.05|-118.24|America/Los_Angeles|3
-San Francisco|SFO|37.77|-122.42|America/Los_Angeles|3
-Seattle|SEA|47.61|-122.33|America/Los_Angeles|2
-Vancouver|YVR|49.28|-123.12|America/Vancouver|2
-Anchorage|ANC|61.22|-149.90|America/Anchorage|1
 Honolulu|HNL|21.31|-157.86|Pacific/Honolulu|2
 Papeete|PPT|-17.54|-149.57|Pacific/Tahiti|1
 Auckland|AKL|-36.85|174.76|Pacific/Auckland|2
@@ -93,126 +60,159 @@ Helsinki|HEL|60.17|24.94|Europe/Helsinki|1
 Warsaw|WAW|52.23|21.01|Europe/Warsaw|2
 Vienna|VIE|48.21|16.37|Europe/Vienna|2
 Tromsø|TOS|69.65|18.96|Europe/Oslo|0
-Mendoza||-32.89|-68.85||1
-Córdoba||-31.42|-64.18||2
-Concepción||-36.83|-73.05||1
-Antofagasta||-23.65|-70.40||0
-Asunción||-25.26|-57.58||2
-Porto Alegre||-30.03|-51.23||2
-Salvador||-12.97|-38.50||2
-Belo Horizonte||-19.92|-43.94||2
-Manaus||-3.12|-60.02||2
-Belém||-1.46|-48.50||2
-Guayaquil||-2.19|-79.89||2
-Medellín||6.25|-75.56||2
-Cusco||-13.53|-71.97||0
-Santa Cruz||-17.78|-63.18||1
-San Juan||18.47|-66.11||1
-Santo Domingo||18.49|-69.93||2
-Guatemala City||14.63|-90.51||2
-San José||9.93|-84.08||1
-Monterrey||25.69|-100.32||2
-Guadalajara||20.67|-103.35||2
-New Orleans||29.95|-90.07||1
-Memphis||35.15|-90.05||1
-St. Louis||38.63|-90.20||2
-Kansas City||39.10|-94.58||2
-Minneapolis||44.98|-93.27||2
-Winnipeg||49.90|-97.14||1
-Calgary||51.05|-114.07||1
-Salt Lake City||40.76|-111.89||1
-Phoenix||33.45|-112.07||2
-Las Vegas||36.17|-115.14||2
-Portland||45.52|-122.68||1
-Halifax||44.65|-63.58||0
-St. John's||47.56|-52.71||0
-Nuuk||64.18|-51.72||0
-Porto||41.15|-8.61||1
-Seville||37.39|-5.98||1
-Valencia||39.47|-0.38||1
-Bilbao||43.26|-2.93||1
-Bordeaux||44.84|-0.58||1
-Lyon||45.76|4.84||1
-Marseille||43.30|5.37||1
-Milan||45.46|9.19||2
-Naples||40.85|14.27||2
-Palermo||38.12|13.36||1
-Geneva||46.20|6.14||1
-Brussels||50.85|4.35||2
-Hamburg||53.55|9.99||2
-Berlin||52.52|13.40||2
-Prague||50.08|14.44||1
-Budapest||47.50|19.04||2
-Belgrade||44.79|20.45||1
-Bucharest||44.43|26.10||2
-Sofia||42.70|23.32||1
-Kyiv||50.45|30.52||2
-Minsk||53.90|27.57||2
-Riga||56.95|24.11||1
-Edinburgh||55.95|-3.19||1
-Manchester||53.48|-2.24||2
-Bergen||60.39|5.32||0
-Moscow||55.76|37.62||3
-Ankara||39.93|32.86||2
-Tbilisi||41.72|44.79||1
-Baku||40.41|49.87||2
-Tehran||35.69|51.39||3
-Baghdad||33.31|44.37||2
-Riyadh||24.71|46.68||2
-Jeddah||21.49|39.19||2
-Muscat||23.59|58.41||1
-Karachi||24.86|67.01||3
-Lahore||31.55|74.34||3
-Kabul||34.56|69.21||2
-Almaty||43.24|76.95||1
-Kolkata||22.57|88.36||3
-Hyderabad||17.39|78.49||3
-Chennai||13.08|80.27||3
-Bengaluru||12.97|77.59||3
-Dhaka||23.81|90.41||3
-Kathmandu||27.72|85.32||1
-Yangon||16.87|96.20||2
-Hanoi||21.03|105.85||2
-Ho Chi Minh City||10.82|106.63||3
-Phnom Penh||11.56|104.92||1
-Kuala Lumpur||3.14|101.69||2
-Surabaya||-7.26|112.75||2
-Denpasar||-8.65|115.22||1
-Darwin||-12.46|130.84||0
-Alice Springs||-23.70|133.88||0
-Adelaide||-34.93|138.60||1
-Hobart||-42.88|147.33||0
-Wellington||-41.29|174.78||0
-Christchurch||-43.53|172.64||0
-Port Moresby||-9.44|147.18||0
-Guangzhou||23.13|113.26||3
-Wuhan||30.59|114.31||3
-Chengdu||30.57|104.07||3
-Xi'an||34.34|108.94||3
-Harbin||45.80|126.53||2
-Ulaanbaatar||47.89|106.91||1
-Vladivostok||43.12|131.89||1
-Novosibirsk||55.03|82.92||1
-Yekaterinburg||56.84|60.65||1
-Irkutsk||52.29|104.28||1
-Khartoum||15.50|32.56||2
-Kinshasa||-4.44|15.27||3
-Luanda||-8.84|13.23||2
-Accra||5.60|-0.19||2
-Abidjan||5.36|-4.01||2
-Kano||12.00|8.52||2
-Algiers||36.75|3.06||2
-Tunis||36.81|10.18||1
-Tripoli||32.89|13.19||1
-Marrakesh||31.63|-7.98||1
-Dar es Salaam||-6.79|39.21||2
-Kampala||0.35|32.58||2
-Lusaka||-15.39|28.32||1
-Harare||-17.83|31.05||1
-Maputo||-25.97|32.57||1
-Durban||-29.86|31.02||2
-Windhoek||-22.56|17.08||0
-Antananarivo||-18.88|47.51||1
+Porto||41.15|-8.61|Europe/Lisbon|1
+Seville||37.39|-5.98|Europe/Madrid|1
+Valencia||39.47|-0.38|Europe/Madrid|1
+Bilbao||43.26|-2.93|Europe/Madrid|1
+Bordeaux||44.84|-0.58|Europe/Paris|1
+Lyon||45.76|4.84|Europe/Paris|1
+Marseille||43.30|5.37|Europe/Paris|1
+Milan||45.46|9.19|Europe/Rome|2
+Naples||40.85|14.27|Europe/Rome|2
+Palermo||38.12|13.36|Europe/Rome|1
+Geneva||46.20|6.14|Europe/Zurich|1
+Brussels||50.85|4.35|Europe/Brussels|2
+Hamburg||53.55|9.99|Europe/Berlin|2
+Berlin||52.52|13.40|Europe/Berlin|2
+Prague||50.08|14.44|Europe/Prague|1
+Budapest||47.50|19.04|Europe/Budapest|2
+Belgrade||44.79|20.45|Europe/Belgrade|1
+Bucharest||44.43|26.10|Europe/Bucharest|2
+Sofia||42.70|23.32|Europe/Sofia|1
+Kyiv||50.45|30.52|Europe/Kiev|2
+Minsk||53.90|27.57|Europe/Minsk|2
+Riga||56.95|24.11|Europe/Riga|1
+Edinburgh||55.95|-3.19|Europe/London|1
+Manchester||53.48|-2.24|Europe/London|2
+Bergen||60.39|5.32|Europe/Oslo|0
+Moscow||55.76|37.62|Europe/Moscow|3
+Ankara||39.93|32.86|Europe/Istanbul|2
+Tbilisi||41.72|44.79|Asia/Tbilisi|1
+Baku||40.41|49.87|Asia/Baku|2
+Tehran||35.69|51.39|Asia/Tehran|3
+Baghdad||33.31|44.37|Asia/Baghdad|2
+Riyadh||24.71|46.68|Asia/Riyadh|2
+Jeddah||21.49|39.19|Asia/Riyadh|2
+Muscat||23.59|58.41|Asia/Muscat|1
+Karachi||24.86|67.01|Asia/Karachi|3
+Lahore||31.55|74.34|Asia/Karachi|3
+Kabul||34.56|69.21|Asia/Kabul|2
+Almaty||43.24|76.95|Asia/Almaty|1
+Kolkata||22.57|88.36|Asia/Kolkata|3
+Hyderabad||17.39|78.49|Asia/Kolkata|3
+Chennai||13.08|80.27|Asia/Kolkata|3
+Bengaluru||12.97|77.59|Asia/Kolkata|3
+Dhaka||23.81|90.41|Asia/Dhaka|3
+Kathmandu||27.72|85.32|Asia/Kathmandu|1
+Yangon||16.87|96.20|Asia/Yangon|2
+Hanoi||21.03|105.85|Asia/Bangkok|2
+Ho Chi Minh City||10.82|106.63|Asia/Ho_Chi_Minh|3
+Phnom Penh||11.56|104.92|Asia/Phnom_Penh|1
+Kuala Lumpur||3.14|101.69|Asia/Kuala_Lumpur|2
+Surabaya||-7.26|112.75|Asia/Jakarta|2
+Denpasar||-8.65|115.22|Asia/Makassar|1
+Darwin||-12.46|130.84|Australia/Darwin|0
+Alice Springs||-23.70|133.88|Australia/Darwin|0
+Adelaide||-34.93|138.60|Australia/Adelaide|1
+Hobart||-42.88|147.33|Australia/Hobart|0
+Wellington||-41.29|174.78|Pacific/Auckland|0
+Christchurch||-43.53|172.64|Pacific/Auckland|0
+Port Moresby||-9.44|147.18|Pacific/Port_Moresby|0
+Guangzhou||23.13|113.26|Asia/Shanghai|3
+Wuhan||30.59|114.31|Asia/Shanghai|3
+Chengdu||30.57|104.07|Asia/Shanghai|3
+Xi'an||34.34|108.94|Asia/Shanghai|3
+Harbin||45.80|126.53|Asia/Shanghai|2
+Ulaanbaatar||47.89|106.91|Asia/Ulaanbaatar|1
+Vladivostok||43.12|131.89|Asia/Vladivostok|1
+Novosibirsk||55.03|82.92|Asia/Novosibirsk|1
+Yekaterinburg||56.84|60.65|Asia/Yekaterinburg|1
+Irkutsk||52.29|104.28|Asia/Irkutsk|1
+Khartoum||15.50|32.56|Africa/Khartoum|2
+Kinshasa||-4.44|15.27|Africa/Kinshasa|3
+Luanda||-8.84|13.23|Africa/Luanda|2
+Accra||5.60|-0.19|Africa/Accra|2
+Abidjan||5.36|-4.01|Africa/Abidjan|2
+Kano||12.00|8.52|Africa/Lagos|2
+Algiers||36.75|3.06|Africa/Algiers|2
+Tunis||36.81|10.18|Africa/Tunis|1
+Tripoli||32.89|13.19|Africa/Tripoli|1
+Marrakesh||31.63|-7.98|Africa/Casablanca|1
+Dar es Salaam||-6.79|39.21|Africa/Dar_es_Salaam|2
+Kampala||0.35|32.58|Africa/Kampala|2
+Lusaka||-15.39|28.32|Africa/Lusaka|1
+Harare||-17.83|31.05|Africa/Harare|1
+Maputo||-25.97|32.57|Africa/Maputo|1
+Durban||-29.86|31.02|Africa/Johannesburg|2
+Windhoek||-22.56|17.08|Africa/Windhoek|0
+Antananarivo||-18.88|47.51|Indian/Antananarivo|1
+Santiago|SCL|-33.45|-70.67|America/Santiago|3
+Buenos Aires|EZE|-34.61|-58.40|America/Argentina/Buenos_Aires|3
+São Paulo|GRU|-23.55|-46.63|America/Sao_Paulo|3
+Rio de Janeiro|GIG|-22.91|-43.20|America/Sao_Paulo|3
+Brasília|BSB|-15.79|-47.88|America/Sao_Paulo|2
+Recife|REC|-8.05|-34.90|America/Recife|2
+Fortaleza|FOR|-3.73|-38.52|America/Fortaleza|2
+Lima|LIM|-12.05|-77.04|America/Lima|3
+Quito|UIO|-0.18|-78.47|America/Guayaquil|2
+Bogotá|BOG|4.71|-74.07|America/Bogota|3
+Caracas|CCS|10.49|-66.88|America/Caracas|2
+La Paz|LPB|-16.50|-68.15|America/La_Paz|2
+Montevideo|MVD|-34.90|-56.16|America/Montevideo|2
+Panama City|PTY|8.98|-79.52|America/Panama|2
+Mexico City|MEX|19.43|-99.13|America/Mexico_City|3
+Cancún|CUN|21.16|-86.85|America/Cancun|1
+Havana|HAV|23.11|-82.37|America/Havana|2
+Miami|MIA|25.76|-80.19|America/New_York|3
+Atlanta|ATL|33.75|-84.39|America/New_York|3
+New York|JFK|40.71|-74.01|America/New_York|3
+Boston|BOS|42.36|-71.06|America/New_York|2
+Washington|IAD|38.91|-77.04|America/New_York|3
+Toronto|YYZ|43.65|-79.38|America/Toronto|3
+Montreal|YUL|45.50|-73.57|America/Toronto|2
+Chicago|ORD|41.88|-87.63|America/Chicago|3
+Dallas|DFW|32.78|-96.80|America/Chicago|3
+Houston|IAH|29.76|-95.37|America/Chicago|3
+Denver|DEN|39.74|-104.99|America/Denver|2
+Los Angeles|LAX|34.05|-118.24|America/Los_Angeles|3
+San Francisco|SFO|37.77|-122.42|America/Los_Angeles|3
+Seattle|SEA|47.61|-122.33|America/Los_Angeles|2
+Vancouver|YVR|49.28|-123.12|America/Vancouver|2
+Anchorage|ANC|61.22|-149.90|America/Anchorage|1
+Mendoza||-32.89|-68.85|America/Argentina/Mendoza|1
+Córdoba||-31.42|-64.18|America/Argentina/Cordoba|2
+Concepción||-36.83|-73.05|America/Santiago|1
+Antofagasta||-23.65|-70.40|America/Santiago|0
+Asunción||-25.26|-57.58|America/Asuncion|2
+Porto Alegre||-30.03|-51.23|America/Sao_Paulo|2
+Salvador||-12.97|-38.50|America/Bahia|2
+Belo Horizonte||-19.92|-43.94|America/Sao_Paulo|2
+Manaus||-3.12|-60.02|America/Manaus|2
+Belém||-1.46|-48.50|America/Belem|2
+Guayaquil||-2.19|-79.89|America/Guayaquil|2
+Medellín||6.25|-75.56|America/Bogota|2
+Cusco||-13.53|-71.97|America/Lima|0
+Santa Cruz||-17.78|-63.18|America/La_Paz|1
+San Juan||18.47|-66.11|America/Puerto_Rico|1
+Santo Domingo||18.49|-69.93|America/Santo_Domingo|2
+Guatemala City||14.63|-90.51|America/Guatemala|2
+San José||9.93|-84.08|America/Costa_Rica|1
+Monterrey||25.69|-100.32|America/Monterrey|2
+Guadalajara||20.67|-103.35|America/Mexico_City|2
+New Orleans||29.95|-90.07|America/Chicago|1
+Memphis||35.15|-90.05|America/Chicago|1
+St. Louis||38.63|-90.20|America/Chicago|2
+Kansas City||39.10|-94.58|America/Chicago|2
+Minneapolis||44.98|-93.27|America/Chicago|2
+Winnipeg||49.90|-97.14|America/Winnipeg|1
+Calgary||51.05|-114.07|America/Edmonton|1
+Salt Lake City||40.76|-111.89|America/Denver|1
+Phoenix||33.45|-112.07|America/Phoenix|2
+Las Vegas||36.17|-115.14|America/Los_Angeles|2
+Portland||45.52|-122.68|America/Los_Angeles|1
+Halifax||44.65|-63.58|America/Halifax|0
+St. John's||47.56|-52.71|America/St_Johns|0
+Nuuk||64.18|-51.72|America/Nuuk|0
 `;
 
 // Things worth a look that are not cities
@@ -334,6 +334,8 @@ const rows = (s) => s.trim().split("\n").map((l) => l.split("|"));
 export const CITIES = rows(RAW).map(([name, code, lat, lon, tz, size]) => ({ name, code, lat: lat * D2R, lon: lon * D2R, tz, size: +size, city: true }));
 export const PLACES = CITIES.concat(rows(SIGHTS).map(([name, lat, lon]) => ({ name, lat: lat * D2R, lon: lon * D2R, size: -1, city: false })));
 export const SEAS = rows(WATERS).map(([name, lat, lon, r]) => ({ name, lat: lat * D2R, lon: lon * D2R, r: +r }));
+// More points for the clock alone, so that the nearest one is on the right side of a border
+export const ZONES = `52.3 77 Asia/Almaty;54.9 69.2 Asia/Almaty;53.2 63.6 Asia/Almaty;51.2 71.4 Asia/Almaty;50.4 80.3 Asia/Almaty;47.8 67.7 Asia/Almaty;50.3 57.2 Asia/Almaty;47.1 51.9 Asia/Almaty;49.8 86 Asia/Almaty;42.9 74.6 Asia/Bishkek;38.6 68.8 Asia/Dushanbe;37.9 58.4 Asia/Ashgabat;36.3 59.6 Asia/Tehran;30.3 57.1 Asia/Tehran;43.8 87.6 Asia/Shanghai;39.5 76 Asia/Shanghai;41.8 86.1 Asia/Shanghai;42.8 93.5 Asia/Shanghai;36 103.8 Asia/Shanghai;29.7 91.1 Asia/Shanghai;40.8 111.7 Asia/Shanghai;49.2 119.7 Asia/Shanghai;47.9 91.6 Asia/Hovd;49.6 100.2 Asia/Ulaanbaatar;46.4 114 Asia/Ulaanbaatar;55 73.4 Asia/Omsk;56 92.9 Asia/Krasnoyarsk;69.3 88.2 Asia/Krasnoyarsk;66.1 76.7 Asia/Yekaterinburg;61.2 73.4 Asia/Yekaterinburg;67.5 64 Asia/Yekaterinburg;62 129.7 Asia/Yakutsk;71.6 128.9 Asia/Yakutsk;52 113.5 Asia/Yakutsk;59.6 150.8 Asia/Magadan;64.7 177.5 Asia/Anadyr;53 158.6 Asia/Kamchatka;47 142.7 Asia/Sakhalin;53.2 50.1 Europe/Samara;64.5 40.5 Europe/Moscow;69 33.1 Europe/Moscow;45 39 Europe/Moscow;61.7 50.8 Europe/Moscow;69.6 19 Europe/Oslo;63.4 10.4 Europe/Oslo;64.1 -21.9 Atlantic/Reykjavik;62.5 -114.4 America/Edmonton;63.7 -68.5 America/Iqaluit;74.7 -95 America/Winnipeg;58.8 -94.2 America/Winnipeg;53.3 -60.4 America/Halifax;60.7 -135 America/Whitehorse;50.4 -104.6 America/Regina;48.4 -89.2 America/Toronto;53.7 -78 America/Toronto;58.1 -68.4 America/Toronto;67 -50.7 America/Nuuk;72.8 -56 America/Nuuk;64.8 -147.7 America/Anchorage;45.8 -108.5 America/Denver;43.6 -116.2 America/Boise;46.8 -100.8 America/Chicago;35.1 -106.6 America/Denver;36.2 -86.8 America/Chicago;38 -84.5 America/New_York;42.3 -83 America/New_York;-18 122.2 Australia/Perth;-30.7 121.5 Australia/Perth;-31.7 128.9 Australia/Perth;-19.3 146.8 Australia/Brisbane;-20.7 139.5 Australia/Brisbane;-23.4 144.3 Australia/Brisbane;-32 141.5 Australia/Broken_Hill;-15.6 -56.1 America/Cuiaba;-8.8 -63.9 America/Porto_Velho;-10 -67.8 America/Rio_Branco;-10.2 -48.3 America/Araguaina;2.8 -60.7 America/Boa_Vista;-20.4 -54.6 America/Campo_Grande;-2.5 -44.3 America/Fortaleza;-24.8 -65.4 America/Argentina/Salta;-45.9 -67.5 America/Argentina/Catamarca;-53.2 -70.9 America/Punta_Arenas;13.5 2.1 Africa/Niamey;17 8 Africa/Niamey;12.1 15 Africa/Ndjamena;18 19 Africa/Ndjamena;22.8 5.5 Africa/Algiers;27.9 -0.3 Africa/Algiers;27 14.4 Africa/Tripoli;24.2 23.3 Africa/Tripoli;12.6 -8 Africa/Bamako;16.8 -3 Africa/Bamako;4.4 18.6 Africa/Bangui;4.9 31.6 Africa/Juba;24.1 32.9 Africa/Cairo;25.5 29 Africa/Cairo;13.6 25.3 Africa/Khartoum;0.5 25.2 Africa/Lubumbashi;-11.7 27.5 Africa/Lubumbashi;-5.9 22.4 Africa/Lubumbashi;-15 39.3 Africa/Maputo;-24.7 25.9 Africa/Gaborone;-12.8 15.7 Africa/Luanda;18.1 -16 Africa/Nouakchott;20.5 -13 Africa/Nouakchott;0.4 9.5 Africa/Libreville;3.9 11.5 Africa/Douala;2 45.3 Africa/Mogadishu;15.4 44.2 Asia/Aden;-0.5 117.1 Asia/Makassar;-2.5 140.7 Asia/Jayapura;-5.1 119.4 Asia/Makassar`.split(";").map((l) => l.split(" ")).map(([lat, lon, tz]) => ({ lat: lat * D2R, lon: lon * D2R, tz })).concat(CITIES.filter((c) => c.tz));
 export const byCode = Object.fromEntries(CITIES.filter((c) => c.code).map((c) => [c.code, c]));
 
 export const ROUTES = (

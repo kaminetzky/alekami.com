@@ -431,7 +431,7 @@ void main(){
       vec2 st = vec2(atan(dot(q, vec3(0.4941, -0.4448, 0.7470)), gc) * 3.0, gl * 9.0);
       float n = fb(st * 2.0 + 20.0), dust = smoothstep(0.35, 0.65, fb(st * 3.3 + 50.0)) * exp(-gl * gl * 90.0);
       float mw = exp(-gl * gl * 34.0) * (0.45 + 0.9 * n) * (1.0 + 0.9 * max(0.0, gc)) * (1.0 - 0.65 * dust);
-      c += (vec3(0.70, 0.76, 0.86) * mw * 8.0e-9 + vec3(0.38, 0.55, 0.78) * 3.6e-9 * (1.0 + 3.2 * exp(-max(d.z, 0.0) * 9.0))) * uExp * Ts * uNight;
+      c += (vec3(0.70, 0.76, 0.86) * mw * 8.0e-9 + vec3(0.38, 0.55, 0.78) * 3.6e-9 * (1.0 + 3.2 * exp(-max(d.z, 0.0) * 9.0))) * uExp * mix(Ts, vec3(dot(Ts, vec3(0.2, 0.6, 0.2))), 0.85) * uNight; // too faint for the eye to see it redden
     }
     // Moon
     float cm = dot(d, uMoon); const float RM = 0.00452;
@@ -470,14 +470,14 @@ void main(){
 }`;
 
 export const STARV = HEAD + LUTS + CAMERA + `
-uniform mat3 uEq; uniform float uH, uStarE, uSize, uTime;
+uniform mat3 uEq; uniform float uH, uStarE, uSize, uTime, uBlind;
 layout(location=0) in vec4 aS; layout(location=1) in float aC; out vec3 vC; out vec2 vP;
 void main(){
   vec3 d = uEq * aS.xyz; vec3 c = d * uCam; vec2 p = (c.xy / c.z - uProj.xy) / uProj.zw; vP = p;
   float tw = 1.0 + 0.10 * sin(uTime * (5.0 + fract(aS.x * 91.0) * 6.0) + aS.y * 700.0) * smoothstep(0.35, -0.05, d.z);
   vec3 col = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.9, 0.76), smoothstep(-0.1, 0.9, aC)); col = mix(col, vec3(1.0, 0.72, 0.45), smoothstep(0.9, 1.8, aC));
-  vC = col * uStarE * pow(10.0, -0.4 * aS.w) * toSpace(uH, d.z) * tw * smoothstep(-0.0535, -0.045, d.z);
-  float big = 1.0 + 0.30 * clamp(2.6 - aS.w, 0.0, 4.5); gl_PointSize = uSize * big; vC /= big; gl_Position = c.z > 0.0 ? vec4(p * 2.0 - 1.0, 0.0, 1.0) : vec4(9.0);
+  vC = col * uStarE * pow(10.0, -0.4 * aS.w + uBlind * (0.15 * aS.w - 0.42)) * mix(toSpace(uH, d.z), vec3(dot(toSpace(uH, d.z), vec3(0.2, 0.6, 0.2))), 0.6) * tw * smoothstep(-0.0535, -0.045, d.z);
+  float big = 1.0 + 0.30 * clamp(2.6 - aS.w, 0.0, 4.5); gl_PointSize = uSize * big * (1.0 - 0.18 * uBlind); vC /= big; gl_Position = c.z > 0.0 ? vec4(p * 2.0 - 1.0, 0.0, 1.0) : vec4(9.0);
 }`;
 export const STARF = HEAD + `
 uniform sampler2D uCloud, uWing; in vec3 vC; in vec2 vP; out vec4 o;
@@ -577,7 +577,7 @@ void main(){ vec2 e = 1.0 / vec2(textureSize(uS, 0)); vec4 c = texture(uS, vUv) 
   o = mix(texture(uB, vUv), c / 16.0, uK); }`;
 
 export const COMPOSITE = HEAD + HASH + WINDOW + `
-uniform sampler2D uOut, uBloom, uWide, uScratch, uFrost; uniform vec4 uOutR; uniform vec2 uView, uGlassOff; uniform vec3 uSunQ; uniform float uAdapt, uFrame, uCabin, uNight, uPxr, uFade, uSquash;
+uniform sampler2D uOut, uBloom, uWide, uScratch, uFrost; uniform vec4 uOutR; uniform vec2 uView, uGlassOff; uniform vec3 uSunQ; uniform float uAdapt, uFrame, uCabin, uNight, uPxr, uFade, uRead; uniform vec2 uSquash;
 in vec2 vUv; out vec4 o;
 vec3 aces(vec3 v){
   v = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * v;
@@ -597,6 +597,7 @@ void main(){
   vec3 bloom = texture(uBloom, vUv).rgb, wl = wide(px);
   vec3 cab = vec3(1.0, 0.89, 0.77) * uCabin;
   vec3 c;
+  vec3 ghost = vec3(0.0);
   vec3 room = textureLod(uOut, vec2(0.5), 6.0).rgb * uWin.w;
   // the glass
   vec2 ouv = (px - uOutR.xy) / uOutR.zw;
@@ -610,7 +611,7 @@ void main(){
     view += (bloom * 0.8 + wl * 0.6) * gl * (0.55 + 2.2 * exp(-r * 5.0));
     view += (bloom + wl) * sc.b * 0.03;
     vec3 sg = min(textureLod(uBloom, (uSunQ.xy * uWin.z + uWin.xy) / uView, 0.0).rgb, vec3(14.0));
-    view += sg * vec3(1.0, 0.74, 0.42) * (0.040 * exp(-r * 12.0) + 0.021 * exp(-r * 4.2));
+    view += sg * vec3(1.0, 0.66, 0.36) * (0.040 * exp(-r * 12.0) + 0.021 * exp(-r * 4.2));
     // breather hole in the middle pane, with the frost that grows round it
     vec2 h = qm - vec2(0.0, -0.375); float hr = length(h), ho = 0.0062;
     float fr = texture(uFrost, clamp(h / 0.26 + 0.5, 0.0, 1.0)).r * smoothstep(0.128, 0.07, hr);
@@ -622,6 +623,10 @@ void main(){
     // the inner pane gives back a little of the cabin
     float refl = exp(-pow(length((q - vec2(-0.13, 0.21)) * vec2(1.0, 2.6)) * 9.0, 2.0)) + 0.6 * exp(-pow(length((q - vec2(0.21, 0.31)) * vec2(1.0, 2.6)) * 12.0, 2.0));
     view += cab * (0.05 * refl + 0.008) ;
+    // and, by night, the reading light over the seat: once from each pane
+    vec2 l1 = q - uGlassOff * 9.0 - vec2(0.225, 0.345), l2 = l1 - vec2(0.013, -0.010);
+    float lampR = smoothstep(0.0110, 0.0075, length(l1)) + 0.30 * smoothstep(0.0110, 0.0070, length(l2)) + 0.10 * exp(-length(l1) * 26.0) + 0.02 * refl;
+    ghost = vec3(1.0, 0.66, 0.34) * uRead * lampR * 5.0;
     view += bloom * 0.085 + wl * 0.03;
   }
   // the shade: a sheet of ivory plastic in its own slot
@@ -647,12 +652,18 @@ void main(){
     float grain = n2(px * 0.62 * uPxr) - 0.5, grain2 = n2(px * 0.21 * uPxr + 40.0) - 0.5;
     vec3 rev = vec3(0.70, 0.665, 0.61) * (src * (0.26 * slope + 0.02) * mix(1.15, 0.62, e) + cab * (0.40 + 0.55 * (1.0 - slope) + 0.32 * g.y * -slope));
     // wall: curved with the fuselage, one seam between windows
-    float seam = abs(abs(q.x) - 0.80), curve = 0.80 + 0.30 * q.y;
+    float seam = abs(abs(q.x) - 0.80), ax = abs(q.x), over = max(0.0, ax - 0.80);
+    // the wall leans in overhead, where the cabin light washes it, and each panel bows a little toward its seams
+    float curve = (0.52 + 1.05 * smoothstep(-0.62, 0.78, q.y)) * (1.0 - 0.34 * smoothstep(0.42, 0.80, ax) * step(ax, 0.80)) * (1.0 + 0.25 * exp(-over * 40.0) * step(0.80, ax));
+    float next = exp(-pow((ax - 1.12) / 0.20, 2.0)) * (0.75 + 0.25 * q.y);   // light from the windows of the rows in front and behind
+    float cw = 0.17 + 0.34 * max(0.0, 0.62 - q.y), cone = exp(-pow((q.x - 0.70 + 0.10 * q.y) / cw, 2.0)) * (0.17 / cw) * smoothstep(-0.75, 0.35, q.y);
+    vec3 lampW = vec3(1.0, 0.74, 0.45) * uRead * cone;
     vec3 wal = vec3(0.60, 0.572, 0.53) * (cab * curve + wl * 0.22 + room * 0.065 * (0.7 + 0.6 * exp(-dot(q, q) * 1.4)) + wide(px - g * d * uWin.z) * 0.055 * exp(-max(d - 0.1, 0.0) * 5.0));
+    wal += vec3(0.60, 0.572, 0.53) * (lampW + room * vec3(0.10) * next);
     wal *= 1.0 + 0.075 * grain + 0.06 * grain2;
     wal *= 1.0 - 0.6 * smoothstep(0.0032, 0.0008, seam); wal *= 1.0 + 0.14 * smoothstep(0.012, 0.004, abs(seam - 0.007));
     wal *= 1.0 - 0.30 * exp(-max(d - 0.125, 0.0) * 34.0);                                       // soft shadow under the lip
-    rev *= 1.0 + 0.03 * grain;
+    rev += vec3(0.70, 0.665, 0.61) * lampW * 0.5 * (0.35 + 0.65 * max(0.0, -g.x)); rev *= 1.0 + 0.03 * grain;
     float lip = exp(-pow((d - 0.112) / 0.0085, 2.0));
     vec3 w = mix(rev, wal, smoothstep(0.108, 0.130, d));
     w += vec3(0.8, 0.76, 0.70) * lip * (cab * (0.30 + 0.25 * g.y) + src * 0.045);
@@ -665,7 +676,8 @@ void main(){
   c += bloom * 0.035 * smoothstep(-0.01, 0.01, d);
   vec2 v = (vUv - 0.5) * vec2(1.0, 0.8); c *= 1.0 - 0.55 * dot(v, v);
   c *= uAdapt;
-  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= pow(max(lum, 2e-4) / 0.22, -uSquash); lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, lum * vec3(0.80, 0.98, 1.28), 0.42 * uNight * smoothstep(0.42, 0.0, lum) * smoothstep(0.004, -0.004, d)); // eyes lose colour in the dark
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= pow(max(lum, 2e-5) / 0.22, -mix(uSquash.x, uSquash.y, smoothstep(0.004, -0.004, d) * smoothstep(0.004, -0.002, sd))); lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, lum * vec3(0.80, 0.98, 1.28), 0.42 * uNight * smoothstep(0.42, 0.0, lum) * smoothstep(0.004, -0.004, d)); // eyes lose colour in the dark
+  c += ghost * smoothstep(0.002, -0.004, d) * smoothstep(0.002, -0.002, sd);
   float warm = clamp((c.r - c.b) / (c.r + c.b + 1e-4), 0.0, 1.0); c *= vec3(1.0 + 0.07 * warm, 1.0 - 0.10 * warm, 1.0 - 0.10 * warm);
   c = aces(c * 1.12); lum = clamp(dot(c, vec3(0.333)), 0.0, 1.0);
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.12);

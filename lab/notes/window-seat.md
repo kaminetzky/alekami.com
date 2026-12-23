@@ -6,10 +6,12 @@
 
 ## What it does
 
+- The first flight is taken only from the very best few (`slack` 0.35), with one of five weathers chosen by eye (`FIRST` in `main.js`). Later ones have random weather.
 - Picks a flight at load: every route in `places.js`, both ways, both sides, is tried along its great circle for a place where the Sun is just above the horizon and inside the window. Sunsets are preferred, sunrises are used when they fit much better. The airplane is one that could be there, no schedule is claimed.
 - Real time runs. Hold the light (or space) and time passes faster, up to about 700 times.
 - Drag the shade, or up and down arrows. Wheel or + and - to lean in. Pointer or phone tilt moves the head (tilt only where no permission is needed, so not on iPhone). Left and right arrows too.
-- "Other side", "Another flight" (from, to, time it left, in that city's own clock; the address then holds the flight and can be sent to somebody), "Sound", and "Back to now" when the clock is ahead.
+- "Other side", "Sound", and "Back to now" when the clock is ahead.
+- "Somebody up there?", a ticket stub, opens the ticket: from, to, time it left in that city's own clock. It says at once where that airplane is, what time it is there and how long is left. As long as nobody types a time it proposes one that puts them 45% of the way. The address then holds the flight, and the page says so. "Surprise me" on the ticket gives any other sunset.
 - Notes that come and go: what is out there and how far, how long ago the Sun set on the ground, which bright star or planet that is, how much of the Moon is lit.
 - When the flight arrives the shade comes down, it says so, and another one opens.
 
@@ -33,9 +35,19 @@
 
 Outside runs at 30 frames a second at most. The cabin follows the screen while something is moved. The quality steps down when frames are late. With the shade shut, or the tab hidden, nothing runs.
 
+## Night
+
+`light()` in `render.js` sets the exposure. `dark` is 1 when no twilight is left, `mf` is the share of the light that comes from the Moon, `blind` is dark with no Moon. In the dark the exposure is raised up to 4 times and the faint stars are lifted against the bright ones (`uBlind`), as eyes do after half an hour. Lamps, strobes, lightning and town light are turned down by about as much, so they do not burn out. Airglow, starlight on cloud and the Milky Way keep little colour, and the glow near the horizon does not redden, because it is too faint for colour vision. The glass has its own tone curve (`uSquash.y`), the cabin keeps the old one.
+
+The cabin: wash light from above, each wall panel bows toward its seams, a little light from the windows of the next rows, and by night a reading light on the wall. Its lamp is seen twice in the window, once from each pane, and moves against the head.
+
 ## Checked (`node lab/tools/window-seat/test-astro.mjs`)
 
 Meeus examples for Sun, Moon, sidereal time and Venus. Three solar eclipses (Sun and Moon within 0.03 degrees). Full Moon. The 2020 Jupiter and Saturn conjunction. Known star separations, Polaris at 40 N. Dip, great circle lengths, first track New York to London, 450 kt. Sunset at 36,000 ft is about 14 minutes after sunset on the ground at the equator. Every city is on or near drawn land, no named sea is on land, land share of the Earth. A flight exists for every tried moment of the year.
+
+`node lab/tools/window-seat/check-flights.mjs` is a second opinion with other formulas (NOAA Sun, slerp, haversine) for nine flights: position within 0.01 km, Sun within 0.01 degrees, distances within 1 km. Local clocks: the nearest of about 230 points with a time zone over land, or within 370 km of one at sea, otherwise the nautical zone by longitude. Near a border it can be an hour off.
+
+In headless Chrome: 60 fps on the laptop with 16.7 ms at the 95th percentile, console clean, no WebGPU, no web fonts, reduced motion and a CPU slowed 4 times on a phone size, 2560x1440, 844x390, resizing while it runs, keyboard, hidden tab stops the loop, sound peak -6 dB with nothing clipped.
 
 `refraction.mjs` traces rays through the standard atmosphere: 0.55 degrees at sea level (textbook 0.57), 1.03 for the ray that grazes the sea seen from 11 km, dip 3.17.
 
@@ -51,7 +63,11 @@ Meeus examples for Sun, Moon, sidereal time and Venus. Three solar eclipses (Sun
 ## For tests
 
 `?t=2026-12-23T10:20Z&from=HKG&to=LHR&f=0.44&seat=A&look=13&shade=1&cover=-0.03&cirrus=0.8&drift=300,50&storm`
-`window.seat.jump(minutes)`, `seat.strike()` (lightning), `seat.s` (state).
+`window.seat.jump(minutes)`, `seat.weather([x, y], cover, cirrus)`, `seat.strike()` (lightning), `seat.s` (state).
+
+## Known limits
+
+The nearest place in a note is the nearest one in `places.js`, so the note says "on our chart". The stub button and the ticket cover a corner of the window on small landscape screens. The first second is text and a plain shade in CSS while the shaders link. A real iPhone was seen only before the last round of changes. Schedules, winds and real routings are not used: a flight found by the ticket is a great circle at 450 kt from the time given.
 
 ## Ideas not done
 
