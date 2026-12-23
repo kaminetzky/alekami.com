@@ -153,3 +153,9 @@ dialog button { font: inherit; background: var(--lead); color: #f3f5f4; border: 
   #band { animation: none; }
   #cockpit, #lid, #say { transition-duration: 0.01s, 0.3s; }
 }
+
+/* Safari on the iPhone paints its bars in the colour of whatever is fixed at the edges of the window. */
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) { .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; } .edge.foot { top: auto; bottom: 0; } }
+body:not([data-state="loading"]) .edge.foot { background: #6b787f; }
+body[data-view="after"] .edge.foot { background: var(--paper); }

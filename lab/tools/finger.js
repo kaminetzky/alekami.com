@@ -6,6 +6,7 @@
     "": [{ t: 4, scroll: 1.1 }, { t: 6, path: [[.15, .5], [.85, .55]], s: .5 }],
     "falling-cat": [{ t: 6, on: "#grab", by: [.12, .2], s: .9 }],
     "clear-glass": [{ t: 6, path: [[.5, .55], [.7, .5]], s: .8 }],
+    "the-hole": [{ t: 7, path: [[.5, .6], [.5, .6]], s: .06 }, { t: 9.5, tap: "#act button" }, { t: 12, path: [[.62, .5], [.35, .5]], s: 1 }],
     "will-it-fly": [{ t: 4, path: [[.86, .3], [.6, .262], [.3, .285], [.12, .3], [.3, .312], [.6, .315], [.86, .3]], s: 1.4 }, { t: 13, on: "#throwKey", by: [-.24, .06], s: .8 }],
     "what-the-shadow-says": [{ t: 5, path: [[.5, .62], [.74, .55]], s: 1 }],
     "all-the-way-down": [{ t: 2.2, tap: "#keys button" }, { t: 5, path: [[.5, .75], [.5, .2]], s: .6 }],
@@ -50,11 +51,16 @@
     }
     send("pointerup", ...path[path.length - 1]); held.delete(id);
   }
+  // ?do=<script in url safe base64> runs two seconds after loading instead of the gesture, to open a late scene directly
+  const extra = (new URLSearchParams(location.search).get("do") || "").replace(/\/$/, "").replace(/-/g, "+").replace(/_/g, "/");
+  if (extra) addEventListener("load", () => setTimeout(() => { try { (0, eval)(atob(extra)); } catch (e) { say("ERROR in do " + e.message); } }, 2000));
+
   addEventListener("load", async () => {
     const t0 = performance.now(), since = () => (performance.now() - t0) / 1000;
-    for (const a of PLAN[slug] || []) { await wait(Math.max(0, a.t - since())); await act(a); }
+    if (extra) await wait(3);
+    for (const a of extra ? [] : PLAN[slug] || []) { await wait(Math.max(0, a.t - since())); await act(a); }
     let n = 0, worst = 0, last = performance.now(); const start = last;
     while (last - start < 1500) { await frame(); const t = performance.now(); worst = Math.max(worst, t - last); last = t; n++; }
-    say(`${(n / (last - start) * 1000).toFixed(0)} frames a second after the gesture, longest gap ${worst.toFixed(0)} ms, window ${innerWidth}x${innerHeight}`);
+    say(`${(n / (last - start) * 1000).toFixed(0)} frames a second after the gesture, longest gap ${worst.toFixed(0)} ms, window ${innerWidth}x${innerHeight}, loaded after ${(performance.getEntriesByType("navigation")[0].loadEventStart / 1000).toFixed(1)} s`);
   });
 })();

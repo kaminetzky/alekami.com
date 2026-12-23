@@ -90,3 +90,7 @@ footer {
   #acts button { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+
+/* Safari on the iPhone paints its bars in the colour of whatever is fixed at the edges of the window. */
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) { .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; } .edge.foot { top: auto; bottom: 0; } }

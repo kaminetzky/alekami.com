@@ -185,12 +185,16 @@ function begin() {
   }
 
   // ---------------------------------------------------------------- phases
+  let edged = "";
   function go(p) {
     phase = p; since = 0; dirty = 3; restTimer = 0;
     const snow = p === "hold" || p === "fly" || p === "rest";
     document.body.className = snow ? "light " + p : "dark " + p;
     if (!snow || p !== "fly") sound.still();
     document.querySelector("meta[name=theme-color]").content = snow ? "#8fa9c6" : "#0b0b0a";
+    // the phone's bars continue the picture; Safari looks only at new elements, not at new colours
+    const skin = !snow ? ["#0b0b0a", "#0b0b0a"] : ["#7b95bb", p === "hold" ? "#566a88" : "#cfd3e2"];
+    if (skin.join() !== edged) { edged = skin.join(); document.querySelectorAll(".edge").forEach((e, i) => { const n = e.cloneNode(); n.style.background = skin[i]; e.replaceWith(n); }); }
     $("clipKey").hidden = $("throwKey").hidden = !(p === "hold" && !demo);
     inkc.setAttribute("aria-label", {
       tunnel: "A smoke tunnel. Draw a shape in it with one stroke.",

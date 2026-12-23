@@ -6,6 +6,7 @@ Small websites with one idea each, at [lab.alekami.com](https://lab.alekami.com)
 | --- | --- |
 | [The Cat Learns to Land](https://lab.alekami.com/falling-cat/) | A cat with zero total spin works out how to turn over in the air, by gradient descent, while you watch. |
 | [Clear Glass](https://lab.alekami.com/clear-glass/) | A clear block of glass whose shadow is a picture. The surface is solved from the picture, or from a word that you type. |
+| [The Hole in Your Eye](https://lab.alekami.com/the-hole/) | Finds the blind spot of your eye, beheads a king with it, traces its outline and tells you how far away you sit, without a camera. |
 | [Will It Fly?](https://lab.alekami.com/will-it-fly/) | Draw a shape. A lattice Boltzmann wind tunnel measures it at 36 angles, then it goes off a cliff. |
 | [What the Shadow Says](https://lab.alekami.com/what-the-shadow-says/) | One set of hanging tiles, two sentences: one from above, the other in the shadow. |
 | [All the Way Down](https://lab.alekami.com/all-the-way-down/) | A small computer simulated down to its 8,538 switches. Follow one key press through the wires and back. |
