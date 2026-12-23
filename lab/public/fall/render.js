@@ -106,6 +106,17 @@ export class Renderer {
     this.makeTargets();
   }
 
+  // One small picture nobody sees, timed, so that a weak graphics chip starts with a size it can carry
+  // instead of stuttering through the first seconds. The first of the two only wakes the chip up.
+  probe(v) {
+    const gl = this.gl, px = new Uint8Array(4), fade = v.fade; let ms = 0;
+    this.quality = 0.4; this.makeTargets(); v.fade = 0;
+    for (let i = 0; i < 2; i++) { const a = performance.now(); this.draw(v); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms = performance.now() - a; }
+    v.fade = fade; this.probed = ms;
+    const q = 0.4 * Math.sqrt(20 / Math.max(ms, 0.1)); this.quality = q > 0.7 ? 1 : Math.max(0.35, q);
+    this.makeTargets();
+  }
+
   makeTargets() {
     const gl = this.gl, W = this.canvas.width, H = this.canvas.height;
     const cap = this.small ? 0.85e6 : 2.6e6;

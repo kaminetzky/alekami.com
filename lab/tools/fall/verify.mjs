@@ -121,6 +121,13 @@ for (const r of [30, 10, 6, P.R0, 3.2, 2.5, 2, 1.5, 1, 0.5, 0.1]) {
   console.log(`tide at the horizon over ${H} m: ${(k(2) * H * 1000).toFixed(3)} mm/s^2 = 1/${Math.round(G9 / (k(2) * H))} g`);
   console.log(`tension through the middle of a ${m} kg body there: weight of ${((m * k(2) * H) / 8 / G9 * 1000).toFixed(2)} g`);
   for (const g of [1, 10, 100]) console.log(`stretch over the body reaches ${g} g ${Math.sqrt((4 / 9) * H / (g * G9)).toFixed(3)} s before the end`);
+  // the paperclip line stands from 65.6 to 70 s: one gram is a standard paperclip, and hanging from the feet it pulls through the middle with its whole weight
+  const clip = (t) => ((m * k(P.radiusAt((90 - t) / tg)) * H) / 8 / G9) * 1000;
+  console.log(`tension while the paperclip line is on: ${clip(65.6).toFixed(2)} g to ${clip(70).toFixed(2)} g`);
+  if (clip(65.6) < 0.5 || clip(70) > 2) bad++;
+  const last = (t) => (k(P.radiusAt(t / tg)) * H) / G9;
+  console.log(`stretch over the body one second before the end: ${last(1).toFixed(3)} g, two seconds before: ${last(2).toFixed(3)} g`);
+  if (last(1) > 0.1) bad++;
   const rs = (2 * tg * c) / 1000;
   console.log(`horizon diameter ${(2 * rs / 1e6).toFixed(1)} million km (Mercury never comes closer to the Sun than 46.0 million km)`);
   console.log(`speed past a hovering observer at start ${Math.sqrt(2 / P.R0).toFixed(3)} c, distance to the middle ${(P.R0 * tg * c / 1e9).toFixed(1)} million km`);

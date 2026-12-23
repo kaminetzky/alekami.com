@@ -1,4 +1,4 @@
-:root { --ink: #f4efe2; --dim: #b9b5aa; --pad: clamp(18px, 2.6vmin, 40px); --small: clamp(15px, .5vmin + 10.5px, 21px); --big: clamp(20px, 1.1vmin + 14px, 34px); --num: clamp(22px, 1.2vmin + 12px, 34px);
+:root { --ink: #f4efe2; --dim: #b9b5aa; --pad: clamp(18px, 2.6vmin, 40px); --small: clamp(15px, 1.5vmin + 5.5px, 27px); --big: clamp(21px, 2.4vmin + 11.5px, 46px); --num: clamp(24px, 2.4vmin + 12px, 46px);
   --l: calc(var(--pad) + env(safe-area-inset-left)); --r: calc(var(--pad) + env(safe-area-inset-right));
   --t: calc(var(--pad) + env(safe-area-inset-top)); --b: calc(var(--pad) + env(safe-area-inset-bottom)); }
 * { box-sizing: border-box; margin: 0; }
@@ -30,21 +30,24 @@ dd i { font-style: normal; width: .56em; text-align: center; } dd i.p { width: .
 
 #end { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; visibility: hidden; padding: var(--t) var(--r) var(--b) var(--l); }
 #end > * { opacity: 0; transition: opacity 1.8s; }
-.over #end { visibility: visible; }
-.last { font-size: calc(var(--big) * 1.16); }
-.said #end .last { opacity: 1; }
-#again { margin-top: 26px; font-size: calc(var(--big) * .86); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: rgb(244 239 226 / .45); visibility: hidden; }
-#again:hover { text-decoration-color: currentColor; }
-.again #end #again { opacity: 1; visibility: visible; } .again #end .note { opacity: 1; }
-.note { font-size: var(--small); color: var(--dim); max-width: 25em; text-wrap: balance; margin-top: 40px; }
+#end { pointer-events: none; } .do button { pointer-events: auto; } /* the way home lies under this layer */
+.over #end { visibility: visible; } .over #tilt { visibility: hidden; }
+.last, .then { font-size: calc(var(--big) * 1.16); line-height: 1.32; text-wrap: balance; } .then { margin-top: .3em; }
+.said #end .last, .still #end .then { opacity: 1; }
+.do { margin-top: calc(var(--big) * 1.2); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 calc(var(--big) * .6); visibility: hidden; }
+.do button { font-size: calc(var(--small) * 1.12); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: rgb(244 239 226 / .45); }
+.do button:hover { text-decoration-color: currentColor; }
+.again #end .do { opacity: 1; visibility: visible; } .again #end .note { opacity: 1; }
+.note { font-size: var(--small); color: var(--dim); max-width: 25em; text-wrap: balance; margin-top: calc(var(--big) * 1.4); }
 .noscript { position: fixed; inset: 0; display: grid; place-content: center; }
 
 
 /* wherever there is room, the words sit between the clocks and leave the picture alone */
 @media (min-width: 980px), (max-height: 520px) and (min-width: 600px) {
   #line { bottom: calc(var(--b) - 2px); left: calc(var(--l) + 14.5 * var(--small)); right: calc(var(--r) + 14.5 * var(--small)); }
+  .note { position: absolute; margin: 0 auto; max-width: 33em; bottom: var(--b); left: calc(var(--l) + 14.5 * var(--small)); right: calc(var(--r) + 14.5 * var(--small)); }
 }
 @media (max-height: 520px) and (min-width: 600px) {
-  #line { font-size: 19px; line-height: 1.25; }
-  #again { margin-top: 10px; } .note { margin-top: 14px; }
+  #line { font-size: 20px; line-height: 1.25; }
+  .do { margin-top: 12px; } #end { padding-bottom: calc(var(--b) + 52px); } .note { font-size: 14px; line-height: 1.3; }
 }

@@ -2,7 +2,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #14161a; overscroll-behavior: none; }
 body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
-canvas { position: absolute; left: 0; top: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; }
+canvas { position: absolute; left: 0; top: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; transition: transform .25s ease-out; }
 canvas.near { cursor: grab; }
 canvas.held { cursor: grabbing; }
 canvas.text { cursor: text; }
@@ -19,7 +19,7 @@ canvas.text { cursor: text; }
 .tag svg, .label svg { display: block; fill: #23242a; }
 #home { left: max(18px, calc(env(safe-area-inset-left) + 6px)); }
 #sound { right: max(18px, calc(env(safe-area-inset-right) + 6px)); }
-.tag:hover svg { fill: #8f2f22; }
+@media (hover: hover) { .tag:hover svg, .label:hover svg { fill: #8f2f22; } }
 .tag:focus-visible, .label:focus-visible { outline: none; }
 .tag:focus-visible i, .label:focus-visible i { outline: 2px dashed #e9dfc9; outline-offset: 3px; }
 
@@ -30,9 +30,8 @@ canvas.text { cursor: text; }
 .label i { position: relative; height: 46px; min-width: 118px; padding: 0 24px; box-shadow: 1px 2px 3px rgba(0,0,0,.5), 4px 10px 18px rgba(0,0,0,.4); }
 .label i::before { content: ""; position: absolute; inset: 5px 7px; pointer-events: none;
   background: linear-gradient(#a33a2c,#a33a2c) 0 0/9px 1.5px, linear-gradient(#a33a2c,#a33a2c) 0 0/1.5px 9px, linear-gradient(#a33a2c,#a33a2c) 100% 0/9px 1.5px, linear-gradient(#a33a2c,#a33a2c) 100% 0/1.5px 9px, linear-gradient(#a33a2c,#a33a2c) 0 100%/9px 1.5px, linear-gradient(#a33a2c,#a33a2c) 0 100%/1.5px 9px, linear-gradient(#a33a2c,#a33a2c) 100% 100%/9px 1.5px, linear-gradient(#a33a2c,#a33a2c) 100% 100%/1.5px 9px; background-repeat: no-repeat; }
-.label:hover svg { fill: #8f2f22; }
 
-@media (max-width: 600px) { .label { left: 34%; } }
+@media (max-width: 600px) { .label { left: 29%; } }
 .plain { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; color: #ded6c5; font: 500 1.25rem/1.5 "Avenir Next", "Segoe UI", sans-serif; }
 .plain a { color: inherit; }
-@media (prefers-reduced-motion: reduce) { .label { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .label, canvas { transition: none; } }
