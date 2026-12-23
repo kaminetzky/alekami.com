@@ -101,7 +101,7 @@ body.failed main { background: radial-gradient(60% 40% at 50% 46%, #f6c37e 0, #c
   #controls #change { margin: 0; padding: 9px 13px 9px 19px; }
   #controls #now { position: absolute; right: 0; bottom: calc(100% + 130px); }
   #controls { left: calc(var(--l) - 9px); right: calc(var(--r) - 9px); }
-  #hint, #clock { bottom: calc(100dvh - var(--cy) - var(--win) * 0.445); }
+  #hint, #clock { bottom: max(calc(100dvh - var(--cy) - var(--win) * 0.445), calc(var(--b) + 184px)); }      /* never on the name of the flight, also in the lower window of Safari */
   #ticket { left: 12px; right: 12px; width: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 18px 16px 14px; }
   #ticket .row { grid-template-columns: 1fr 1fr; }
   #ticket .acts { font-size: 16px; }
