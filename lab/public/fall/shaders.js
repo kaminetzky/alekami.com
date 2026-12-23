@@ -268,7 +268,7 @@ void main(){ vec2 u=gl_FragCoord.xy/uRes;
   // film like shoulder on luminance, colour thins out as it burns
   float X=1.5*pow(L,1.42), M=X*(1.+X/60.)/(X+.66);
   // behind words the picture is held down softly, so that they can always be read
-  float w=0.; for(int i=0;i<3;i++){ vec2 q=max(abs(gl_FragCoord.xy-uBox[i].xy)-uBox[i].zw,0.); float d=clamp(1.-length(q)/(uFeather*(i==0?2.7:1.3)),0.,1.); w=max(w,d*d*(3.-2.*d)); }
+  float w=0.; for(int i=0;i<3;i++){ vec2 q=max(abs(gl_FragCoord.xy-uBox[i].xy)-uBox[i].zw,0.); float d=clamp(1.-length(q)/(uFeather*(i==0?2.7:2.6)),0.,1.); w=max(w,d*d*(3.-2.*d)); }
   M=mix(M,.125*pow(min(M,1.),.62),w);
   vec3 k=c/max(L,1e-6); k=mix(k,vec3(1.),smoothstep(.45,1.15,M)*.75); k=mix(vec3(1.),k,mix(.85,1.2,smoothstep(.0,.3,M)));
   c=clamp(k*M,0.,1.);

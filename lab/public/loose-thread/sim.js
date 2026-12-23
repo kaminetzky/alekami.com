@@ -28,7 +28,26 @@ export class Sim {
     this.sx = new Float64Array(M); this.sy = new Float64Array(M); this.sz = new Float64Array(M);
     this.ox = new Float64Array(M); this.oy = new Float64Array(M); this.oz = new Float64Array(M);
     this.Y = T; this.energy = 1; this.angle = 0; this.hand = null; this.gust = 0; this.time = 0;
-    this.px = g.W / 2; this.py = this.floor;
+    this.px = g.W / 2; this.py = this.floor; this.drop = 0; this.on = 0; this.ax = g.W / 2; this.heave = 0;
+  }
+  // A hand that is above the hem holds a bight: the yarn goes up to it, over a finger and straight down again,
+  // and only opens into loops below the cloth. So the words stay clear. The way down belongs to the strand and is paid for in yarn.
+  get down() { return this.drop > 0 ? Math.hypot(this.ax - this.sx[M - 1], this.drop) / (this.L * 0.965) : 0; }
+  sag(x, y, rate, dt, spare) {
+    const g = this.g, s = clamp((rate - 4) / 26, 0, 1); this.on = Math.max(this.on, s * s * (3 - 2 * s));
+    const t = this.on * clamp(this.cloth + g.w * 1.5 + 8 + 16 * Math.min(1, rate / 90) - y, 0, Math.max(0, this.floor - this.heapAt(x, 0) - 24 - y));
+    this.drop = t > this.drop ? Math.min(t, this.drop + Math.max(0, spare) * this.L * 0.9) : Math.max(t, this.drop - dt * 2400);
+    if (this.drop < 1) this.ax = x; else this.ax = x + clamp((this.ax - x) * Math.exp(-dt * 13), -0.5 * this.drop, 0.5 * this.drop);
+  }
+  fold() {                                                             // let go of the bight: up and down become one free strand
+    if (this.drop > 0 && this.Y > 0) {
+      const e = M - 1, d = Math.min(this.down, this.Y * 0.9), up = this.Y - d, hy = this.sy[e], tmp = new Float64Array(M);
+      for (const [A, end] of [[this.sx, this.ax], [this.ox, this.ax], [this.sy, hy + this.drop], [this.oy, hy + this.drop], [this.sz, this.sz[e]], [this.oz, this.sz[e]]]) {
+        for (let i = 0; i < M; i++) { const s = i / e * this.Y; if (s <= up) { const u = s / up * e, j = Math.min(M - 2, u | 0); tmp[i] = A[j] + (A[j + 1] - A[j]) * (u - j); } else tmp[i] = A[e] + (end - A[e]) * (s - up) / d; }
+        A.set(tmp);
+      }
+    }
+    this.drop = 0; this.on = 0;
   }
   hang(x, y) {                                                         // put the strand below x,y at rest
     const l = this.Y * this.L * 0.66 / (M - 1);
@@ -61,6 +80,7 @@ export class Sim {
   }
   // cut the strand at fraction f: what lies beyond becomes chain
   letGo(f) {
+    this.fold();
     const { N, T } = this, sEnd = N + T - this.out, s0 = sEnd - this.Y, sf = s0 + this.Y * f, X = this.sx, Yy = this.sy, Z = this.sz;
     const at = (s, A) => { const u = clamp((s - s0) / Math.max(this.Y, 1e-6), 0, 1) * (M - 1), i = Math.min(M - 2, u | 0), a = u - i; return A[i] * (1 - a) + A[i + 1] * a; };
     const want = Math.max(0, Math.floor(N + T - sf + 1e-6) + (N + T - sf > 0.01 ? 1 : 0));
@@ -78,11 +98,11 @@ export class Sim {
   }
   // yarn leaves the hand
   feed(amount, x, y, vx, vy, rate) {
-    this.Y -= amount;
+    this.Y -= amount; if (this.drop > 0) { x = this.ax; y += this.drop; }
     const o = this.out + amount, R = Math.min(this.L * (0.5 + Math.min(1, rate / 260) * 1.15), 70);
     while (this.n <= o) {
       const k = this.n;
-      const rr = R * (0.65 + 0.35 * Math.sin(k * 0.043 + 1)), wide = (18 + this.heapAt(x, 0) * 1.25) * Math.min(1, rate / 90);
+      const rr = R * (0.65 + 0.35 * Math.sin(k * 0.043 + 1)), wide = (22 + this.heapAt(x, 0) * 1.7) * Math.min(1, rate / 90);
       this.angle += Math.min(1.1, this.L * (0.46 + 0.12 * Math.sin(k * 0.31)) / rr);
       const a = this.angle, wx = (Math.sin(k * 0.0171 + 2) + Math.sin(k * 0.0407) * 0.8) * wide, wz = Math.sin(k * 0.0263 + 0.5) * Math.min(this.zh * 0.62, 20 + wide);
       const X = clamp(x + wx + Math.cos(a) * rr, 10, this.g.W - 10), Z = clamp(wz + Math.sin(a) * rr * 0.9, -this.zh + 6, this.zh - 6);
@@ -111,13 +131,13 @@ export class Sim {
     const { sx, sy, sz, ox, oy, oz } = this, held = !!end;
     if (this.Y > 0 && F) {
       this.rest = held || this.gust || this.awake || this.pull ? 0 : (this.rest || 0) + dt;
-      const hi = Math.max(0.3, this.Y * L * 0.965 / (M - 1)), lo = hi * 0.60, damp = Math.exp(-dt * (held ? 11 : 2.4 + Math.pow(this.rest, 3) * 1.2));
+      const hi = Math.max(0.3, (this.Y - this.down) * L * 0.965 / (M - 1)), lo = hi * 0.60, damp = Math.exp(-dt * (held ? 11 : 2.4 + Math.pow(this.rest, 3) * 1.2));
       for (let i = 1; i < M; i++) {
         const vx = (sx[i] - ox[i]) * damp, vy = (sy[i] - oy[i]) * damp, vz = (sz[i] - oz[i]) * damp;
         moved = Math.max(moved, Math.abs(vx) + Math.abs(vy));
         ox[i] = sx[i]; oy[i] = sy[i]; oz[i] = sz[i];
         const wind = this.gust * (i / M) * Math.sin(this.time * 3.1 - i * 0.11);
-        sx[i] += vx + wind * dt * dt; sy[i] += vy + grav * dt * dt; sz[i] += vz;
+        sx[i] += vx + wind * dt * dt; sy[i] += vy + (grav - Math.abs(wind) * 0.45 - this.heave * i * i / (M * M)) * dt * dt; sz[i] += vz;
       }
       sx[0] = ox[0] = F.x; sy[0] = oy[0] = F.y; sz[0] = oz[0] = F.z || 0;
       const e = M - 1;
@@ -151,9 +171,10 @@ export class Sim {
       p[q] += v[u] * dt; p[q + 1] += v[u + 1] * dt; p[q + 2] += v[u + 2] * dt;
     }
     const lastLoose = n > 0 && still[n - 1] >= 0 && this.Y > 0 && F, gap = clamp(this.out - (n - 1), 0.02, 1);
+    const kx = held && this.drop > 0 ? this.ax : 0, ky = held ? this.drop : 0;      // where the free yarn starts: the hand, or the lower end of the bight
     for (let it = 0; it < 4; it++) {
       if (lastLoose) {
-        const q = (n - 1) * 4, u = q / 4 * 3, e = M - 1, dx = p[q] - sx[e], dy = p[q + 1] - sy[e], dz = p[q + 2] - sz[e], d = Math.hypot(dx, dy, dz) || 1e-6, h = Math.max(3, hi * gap);
+        const q = (n - 1) * 4, u = q / 4 * 3, e = M - 1, dx = p[q] - (kx || sx[e]), dy = p[q + 1] - sy[e] - ky, dz = p[q + 2] - sz[e], d = Math.hypot(dx, dy, dz) || 1e-6, h = Math.max(3, hi * gap);
         if (d > h) { const k = (d - h) / d, a = held ? 1 : 0.7; p[q] -= dx * k * a; p[q + 1] -= dy * k * a; p[q + 2] -= dz * k * a; v[u] -= dx * k * a / dt * 0.5; v[u + 1] -= dy * k * a / dt * 0.5; v[u + 2] -= dz * k * a / dt * 0.5; if (!held) { sx[e] += dx * k * 0.3; sy[e] += dy * k * 0.3; } }
       } else if (n > 0 && still[n - 1] < 0 && this.Y > 0 && F && !held) {
         const q = (n - 1) * 4, e = M - 1, dx = p[q] - sx[e], dy = p[q + 1] - sy[e], d = Math.hypot(dx, dy) || 1e-6, h = Math.max(3, hi * gap);
@@ -202,7 +223,9 @@ export class Sim {
     for (const [a, b] of [[this.sx, X], [this.sy, Yy], [this.sz, Z]]) {      // drawn a little smoother than it is solved, so the kinks stay even
       b.set(a); for (let t = 0; t < 4; t++) { let l = b[0]; for (let i = 1; i < M - 1; i++) { const m = b[i]; b[i] = l * 0.25 + m * 0.5 + b[i + 1] * 0.25; l = m; } }
     }
-    if (this.Y > 0) for (let i = M - 1; i >= 0; i--, q += 4, c++) { p[q] = X[i]; p[q + 1] = Yy[i]; p[q + 2] = Z[i]; p[q + 3] = U + (s1 - U) * i / (M - 1); }
+    const e = M - 1, d = this.down, s2 = s1 - d;
+    if (this.Y > 0 && d > 0) for (let i = 0; i < 9; i++, q += 4, c++) { const a = i / 9, b = 1 - a; p[q] = X[e] + (this.ax - X[e]) * b * b; p[q + 1] = Yy[e] + this.drop * b; p[q + 2] = Z[e]; p[q + 3] = s1 - d * a; }
+    if (this.Y > 0) for (let i = e; i >= 0; i--, q += 4, c++) { p[q] = X[i]; p[q + 1] = Yy[i]; p[q + 2] = Z[i]; p[q + 3] = U + (s2 - U) * i / e; }
     const from = Math.max(0, Math.min(this.dirty, n) - 1);
     this.dirty = n; this.count = c;
     return from;

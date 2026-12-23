@@ -1,6 +1,6 @@
 // Which airplane, which seat, and what is outside it.
 import { D2R, R2D, EARTH_KM, alongGreatCircle, bearing, distanceKm, sunPosition, gmst, horizontal, refraction } from "./astro.js";
-import { ROUTES, PLACES, SEAS, CITIES, byCode } from "./places.js";
+import { ROUTES, PLACES, SEAS, ZONES, byCode, isLand } from "./places.js";
 
 export const KNOTS = 450;
 export const SPEED_KMS = (KNOTS * 1.852) / 3600;
@@ -61,11 +61,11 @@ export function sunsetFlights(ms) {
   return found.sort((x, y) => x.score - y.score);
 }
 
-export function chooseFlight(ms, random = Math.random, not = null) {
+export function chooseFlight(ms, random = Math.random, not = null, slack = 0.8) {
   let list = sunsetFlights(ms);
   if (not) list = list.filter((c) => c.from !== not.from || c.to !== not.to);
   if (!list.length) return null;
-  const good = list.filter((c) => c.score < list[0].score + 0.8).slice(0, 14);
+  const good = list.filter((c) => c.score < list[0].score + slack).slice(0, 14);
   const c = good[Math.floor(random() * good.length)];
   return Object.assign(makeFlight(c.from, c.to, c.departMs, c.side, c.look), { setting: c.setting });
 }
@@ -112,15 +112,14 @@ export function seaBelow(p) {
   return best;
 }
 
-// The clock where the airplane is: the nearest city's zone over land, nautical zones out at sea.
+// The clock where the airplane is: the nearest city's zone over land and near the coast, nautical zones out at sea.
 export function clockAt(ms, p) {
   let best = null;
-  for (const q of CITIES) {
-    if (!q.tz) continue;
+  for (const q of ZONES) {
     const km = distanceKm(p, q);
     if (!best || km < best.km) best = { tz: q.tz, km };
   }
-  if (best && best.km < 900) return { text: timeIn(ms, best.tz), zone: best.tz };
+  if (best && best.km < (isLand(p.lat * R2D, p.lon * R2D) ? 1500 : 370)) return { text: timeIn(ms, best.tz), zone: best.tz };
   const off = Math.round((p.lon * R2D) / 15), d = new Date(ms + off * 3600000);
   return { text: hhmm(d.getUTCHours(), d.getUTCMinutes()), zone: "UTC" + (off >= 0 ? "+" : "") + off };
 }

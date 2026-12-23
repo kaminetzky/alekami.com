@@ -25,13 +25,21 @@ let cover = 0, cirrus = 0.8, stormy = false;
 const cities = new Float32Array(48);
 const seen = new Set();
 
-function board(next) {
+// Weather for the first look, chosen by eye: where in the made up sky, how much cloud, how much ice cloud above
+const FIRST = [[300, 50, -0.025, 0.7], [80, 250, -0.055, 0.6], [520, 330, -0.025, 0.5], [380, 480, -0.025, 0.7], [150, 90, -0.055, 0.8]];
+function board(next, first) {
   fl = next;
   row = 24 + Math.floor(Math.random() * 7);
   drift = [Math.random() * 600, Math.random() * 600];
   cover = query.has("cover") ? +query.get("cover") : -0.085 + Math.random() * 0.1;
   cirrus = query.has("cirrus") ? +query.get("cirrus") : 0.35 + Math.random() * 0.65;
   stormy = query.has("storm") || Math.random() < 0.4;
+  if (first) {
+    const w = FIRST[Math.floor(Math.random() * FIRST.length)];
+    drift = [w[0], w[1]];
+    if (!query.has("cover")) cover = w[2];
+    if (!query.has("cirrus")) cirrus = w[3];
+  }
   if (query.has("drift")) drift = query.get("drift").split(",").map(Number);
   seen.clear();
   cut = true;
@@ -59,7 +67,7 @@ function bestSide(f) {
   f.side = Math.sin(o.az - p.track) > 0 ? "R" : "L";
   return f;
 }
-const sunsetNow = (not) => chooseFlight(ms, Math.random, not) || bestSide(makeFlight(byCode.SCL, byCode.MAD, ms - 6 * 3600e3));
+const sunsetNow = (not, slack) => chooseFlight(ms, Math.random, not, slack) || bestSide(makeFlight(byCode.SCL, byCode.MAD, ms - 6 * 3600e3));
 
 let ephAt = 0, planetAt = 0;
 function ephemeris(force) {
@@ -114,7 +122,7 @@ function sunNote() {
 function brightNote() {
   if (sky.sun.alt * R2D > -9) return null;
   const list = planets(ms).concat(STARS.filter((s) => s.mag < 1.5)).map((s) => ({ s, v: inView(s.ra, s.dec) })).filter((x) => x.v).sort((x, y) => x.s.mag - y.s.mag);
-  if (!list.length) return null;
+  if (!list.length || moonNote()) return null;
   return `The bright one out there is ${list[0].s.name.replace("Rigil Kentaurus", "Alpha Centauri").replace("Hadar", "Beta Centauri")}.`;
 }
 function placeNote() {
@@ -125,7 +133,7 @@ function placeNote() {
     return `${n[0].toUpperCase() + n.slice(1)} ${plural ? "are" : "is"} out there, ${km(v.km)} km away.`;
   }
   const near = nearestPlace(pos), sea = seaBelow(pos);
-  if (near.km > 200 && sea.s < 1.15 && !isLand(pos.lat * R2D, pos.lon * R2D)) return `Over ${sea.name}. The nearest place with a name is ${near.place.name}, ${km(near.km)} km away.`;
+  if (near.km > 200 && sea.s < 1.15 && !isLand(pos.lat * R2D, pos.lon * R2D)) return near.km > 1400 ? `Over ${sea.name}. There is nothing on our chart for ${km(near.km)} km around.` : `Over ${sea.name}. The nearest place on our chart is ${near.place.name}, ${km(near.km)} km away.`;
   return null;
 }
 function moonNote() {
@@ -161,7 +169,7 @@ function layout() {
   const portrait = h > w * 1.05, low = h < 500;
   pxr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (w * h)));
   W = Math.round(w * pxr); H = Math.round(h * pxr);
-  let wh = portrait ? Math.min(h * 0.70, (w * 0.90) / 0.70) : low ? h * 1.10 : h * 0.90;
+  let wh = portrait ? Math.min(h * 0.70, (w * 0.90) / 0.70) : low ? h * 1.10 : h * 0.95;
   let y = portrait ? Math.min(h * 0.5, wh * 0.5 + 46 + (h - wh) * 0.16) : h * 0.5;
   document.documentElement.style.setProperty("--win", wh + "px");
   document.documentElement.style.setProperty("--cy", y + "px");
@@ -175,12 +183,13 @@ function layout() {
 }
 
 // ---- the shade, with a little weight
-let shade = 0.032, shadeV = 0, shadeT = 0.032, grabbing = false, adapt = 3, autoOpen = true, ready = false, fade = 0;
+let shade = 0.032, shadeV = 0, shadeT = 0.032, grabbing = false, adapt = 3, autoOpen = true, ready = false, fade = 0, opened = false;
 function moveShade(dt) {
   if (grabbing) return;
   const k = calm ? 5 : 6.5, c = calm ? 5.2 : 4.4;
   shadeV += ((shadeT - shade) * k - shadeV * c) * dt;
   shade += shadeV * dt;
+  if (shade > 0.5) opened = true;
   if (shade > 1) { shade = 1; shadeV *= -0.12; }
   if (shade < 0) { shade = 0; shadeV *= -0.12; }
   if (Math.abs(shadeT - shade) < 0.0006 && Math.abs(shadeV) < 0.002) { shade = shadeT; shadeV = 0; }
@@ -271,7 +280,7 @@ function drawInside() {
   const L = R.L, z = winH * lean;
   R.composite({
     win: [cx + head[0] * winH, cy + head[1] * winH, z], shade, glassOff: [head[0] * 0.05, head[1] * 0.05],
-    adapt, cabin: mix(0.050, 0.016, L.night), pxr, fade, calm,
+    adapt, cabin: mix(0.068, 0.016, L.night), read: 0.09 * L.night, pxr, fade, calm,
   });
 }
 
@@ -312,6 +321,10 @@ canvas.addEventListener("pointerdown", (e) => {
 canvas.addEventListener("pointermove", (e) => {
   touch(e);
   if (e.pointerType === "mouse" || !ptr) headT = [-(e.clientX / innerWidth - 0.5) * 0.075, (e.clientY / innerHeight - 0.5) * 0.05];
+  if (e.pointerType === "mouse" && !ptr) {
+    const s = shadeAt(e.clientY), over = inWindow(e.clientX, e.clientY), lip = over && s > shade - 0.05;
+    canvas.classList.toggle("lip", lip); canvas.classList.toggle("pane", over && !lip);
+  }
   if (!ptr || ptr.id !== e.pointerId) return wake();
   const dy = e.clientY - ptr.y, dx = e.clientX - ptr.x;
   if (ptr.mode === "wait" && Math.hypot(dx, dy) > 12) {
@@ -321,7 +334,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (ptr.mode === "look") headT = [clamp(headT[0] + (e.clientX - (ptr.lx ?? e.clientX)) / innerWidth * 0.3, -0.05, 0.05), headT[1]];
   ptr.lx = e.clientX;
   if (ptr.mode === "shade") {
-    autoOpen = false; grabbing = true;
+    autoOpen = false; grabbing = true; $("hint").classList.remove("on");
     const s = clamp(shadeAt(e.clientY) - ptr.off, 0, 1), now = performance.now();
     ptr.v = mix(ptr.v, (s - shade) / Math.max(0.008, (now - (ptr.t || now - 16)) / 1000), 0.4); ptr.t = now;
     shade = shadeT = s;
@@ -336,7 +349,7 @@ const release = (e) => {
     const tapped = !grabbing;
     grabbing = false;
     if (tapped) { if (shade < 0.5) setShade(1); }
-    else { const v = clamp(performance.now() - (ptr.t || 0) < 90 ? ptr.v : 0, -4, 4); shadeV = v; const aim = shade + v * 0.22; shadeT = aim > 0.82 ? 1 : aim < 0.1 ? 0 : clamp(aim, 0, 1); }
+    else { const v = clamp(performance.now() - (ptr.t || 0) < 90 ? ptr.v : 0, -4, 4); shadeV = v; const aim = shade + v * 0.22; shadeT = aim > 0.82 || (!opened && aim < 0.3) ? 1 : aim < 0.1 ? 0 : clamp(aim, 0, 1); }      // the first touch never leaves it shut
   }
   ptr = null; wake();
 };
@@ -363,7 +376,7 @@ function hold(on) {
   wake();
 }
 function hint() {
-  if (hinted || ptr || body.classList.contains("asking")) return;
+  if (hinted || ptr || shade < 0.5 || body.classList.contains("asking")) return;
   $("hint").textContent = "Hold the light to let time pass";
   $("hint").classList.add("on");
   setTimeout(() => $("hint").classList.remove("on"), 7000);
@@ -380,7 +393,8 @@ function idle(now) { if (now - sincePointer > 12000 && !body.classList.contains(
 addEventListener("pointermove", touch, { passive: true });
 addEventListener("focusin", touch);
 
-canvas.addEventListener("keydown", (e) => {
+addEventListener("keydown", (e) => {
+  if ((e.target !== canvas && e.target !== body) || e.metaKey || e.ctrlKey || e.altKey) return;
   touch(e);
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) hold(true); }
   else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); const d = e.key === "ArrowUp" ? 1 : -1; setShade(e.repeat ? shadeT + d * 0.06 : clamp(shadeT + d * 0.25, 0, 1)); }
@@ -414,7 +428,7 @@ function ask(on) {
   $("change").setAttribute("aria-expanded", on);
   if (on) {
     $("from").value = fl.from.code; $("to").value = fl.to.code;
-    $("left").value = clockIn(fl.departMs, fl.from.tz); $("answer").textContent = "";
+    $("left").value = clockIn(fl.departMs, fl.from.tz); timed = false; answer();
     $("from").focus({ preventScroll: true });
   } else $("change").focus({ preventScroll: true });
 }
@@ -423,15 +437,32 @@ $("change").addEventListener("click", () => ask(true));
 $("close").addEventListener("click", () => ask(false));
 $("any").addEventListener("click", () => { ask(false); history.replaceState(null, "", location.pathname); change(() => sunsetNow(fl)); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("ticket").hidden) ask(false); });
+// Where they are, said while you are still choosing. A time nobody has typed follows the cities, so that there is always somebody up there.
+let timed = false;
+const span = (x) => { const m = Math.max(1, Math.round(x / 60000)), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} minute${m > 1 ? "s" : ""}`; };
+const landedText = (over) => `By our reckoning they landed ${over > 5400e3 ? "about " + Math.round(over / 3600e3) + " hours" : span(over)} ago.`;
+function answer() {
+  const a = byCode[$("from").value], b = byCode[$("to").value], now = realNow();
+  if (a === b) return void ($("answer").textContent = "That is a short flight. Pick two cities.");
+  if (!timed && (a !== fl.from || b !== fl.to)) $("left").value = clockIn(now - makeFlight(a, b, 0).ms * 0.45, a.tz);
+  if (!$("left").value) return void ($("answer").textContent = "");
+  const [h, m] = $("left").value.split(":").map(Number), f = makeFlight(a, b, lastTimeIn(now, a.tz, h, m)), left = f.departMs + f.ms - now;
+  if (left < 0) return void ($("answer").textContent = landedText(-left));
+  const p = positionAt(f, now), near = nearestPlace(p), sea = seaBelow(p), wet = !isLand(p.lat * R2D, p.lon * R2D);
+  const where = near.km > 200 && wet && sea.s < 1.15 ? `over ${sea.name}` : near.km < 60 ? `over ${near.place.name}` : `${km(near.km)} km from ${near.place.name}`;
+  $("answer").textContent = `Now ${where}, where it is ${clockAt(now, p).text}. About ${span(left)} to go.`;
+}
+for (const id of ["from", "to"]) $(id).addEventListener("change", answer);
+$("left").addEventListener("input", () => { timed = true; answer(); });
 $("ticket").addEventListener("submit", (e) => {
   e.preventDefault();
   const a = byCode[$("from").value], b = byCode[$("to").value], [h, m] = ($("left").value || "0:0").split(":").map(Number), now = realNow();
   if (a === b) return void ($("answer").textContent = "That is a short flight. Pick two cities.");
   const f = makeFlight(a, b, lastTimeIn(now, a.tz, h, m)), over = now - f.departMs - f.ms;
-  if (over > 0) return void ($("answer").textContent = `They landed ${over > 5400e3 ? "about " + Math.round(over / 3600e3) + " hours" : Math.max(1, Math.round(over / 60e3)) + " minutes"} ago.`);
+  if (over > 0) return void ($("answer").textContent = landedText(over));
   ask(false);
   history.replaceState(null, "", `?from=${a.code}&to=${b.code}&left=${Math.round(f.departMs / 60000)}`);
-  change(() => bestSide(f));
+  change(() => { setTimeout(() => { say("The address of this page is now the way to this seat. Send it to them."); noteAt = performance.now() + 14000; }, 3500); return bestSide(f); });
 });
 
 // ---- sound
@@ -459,7 +490,7 @@ function fail() {
 }
 
 async function open() {
-  board(fromQuery() || sunsetNow());
+  board(fromQuery() || sunsetNow(null, 0.35), true);
   if (!R) return fail();
   layout0();
   while (!R.ready()) await new Promise((r) => setTimeout(r, 30));
@@ -471,17 +502,18 @@ async function open() {
   } catch (err) { console.error(err); return fail(); }
   ready = true; if (query.has('time')) console.log('setup done', performance.now());
   if (query.has("shade")) { shade = shadeT = +query.get("shade"); autoOpen = false; adapt = 1; }
-  canvas.classList.add("lit");
+  canvas.classList.add("lit"); setTimeout(() => body.classList.add("lit-up"), 1200);
   sincePointer = performance.now();
   wake();
   setTimeout(() => { if (autoOpen) { shadeT = 1; wake(); } }, 2000);
   if (late) { say(late); noteAt = performance.now() + 14000; }
-  setTimeout(hint, 9500);
+  setTimeout(hint, 7000);
 }
 function layout0() {
-  const h = innerHeight, w = innerWidth, wh = h > w * 1.05 ? Math.min(h * 0.7, (w * 0.9) / 0.7) : h * 0.9;
+  const h = innerHeight, w = innerWidth, wh = h > w * 1.05 ? Math.min(h * 0.7, (w * 0.9) / 0.7) : h < 500 ? h * 1.1 : h * 0.95;
   document.documentElement.style.setProperty("--win", wh + "px");
+  if (h > w * 1.05) document.documentElement.style.setProperty("--cy", Math.min(h * 0.5, wh * 0.5 + 46 + (h - wh) * 0.16) + "px");
 }
 // for tests
-window.seat = { R, redraw(both) { if (both) drawOutside(0.03); drawInside(); }, get s() { return { ms, rate, shade, quality, f: pos.f, fl, sunAlt: sky.sun.alt * R2D, moonAlt: sky.moon.alt * R2D, lit: sky.moon.lit, lat: pos.lat * R2D, lon: pos.lon * R2D, track: pos.track * R2D, running, V: R.V, L: R.L }; }, strike() { nextFlash = 0; flashSeq = null; stormy = true; }, jump(minutes) { ms += minutes * 60000; ephemeris(true); wake(); } };
+window.seat = { R, redraw(both) { if (both) drawOutside(0.03); drawInside(); }, get s() { return { ms, rate, shade, quality, f: pos.f, fl, sunAlt: sky.sun.alt * R2D, moonAlt: sky.moon.alt * R2D, lit: sky.moon.lit, lat: pos.lat * R2D, lon: pos.lon * R2D, track: pos.track * R2D, running, V: R.V, L: R.L }; }, strike() { nextFlash = 0; flashSeq = null; stormy = true; }, weather(d, c, i) { drift = d; cover = c; cirrus = i; cut = true; wake(); }, jump(minutes) { ms += minutes * 60000; ephemeris(true); wake(); } };
 open();

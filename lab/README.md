@@ -20,9 +20,11 @@ Small websites with one idea each, at [lab.alekami.com](https://lab.alekami.com)
 
 Plain JavaScript, WebGL2, Canvas and SVG. No libraries, build step, images or recordings. The only thing loaded from elsewhere is Google Fonts.
 
+The pictures in `public/cards/` are never shown on the pages. They are the previews that other sites display when somebody shares a link.
+
 - `public/` is what gets served. `line.js` draws the index page with one continuous line.
 - `RULES.md` holds the house rules, `briefs/` the idea of each site (including some that are not built yet), `notes/` how each one works, what was verified and what is still weak.
-- `tools/` has the tests of the physics and the mathematics, and `look.mjs`, which opens a site in headless Chrome, drives it and takes pictures.
+- `tools/` has the tests of the physics and the mathematics, `look.mjs`, which opens a site in headless Chrome, drives it and takes pictures, and `iphone.sh`, which does the same in Safari on a simulated iPhone.
 
 ```
 python3 -m http.server --directory lab/public     # open http://localhost:8000

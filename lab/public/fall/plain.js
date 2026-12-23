@@ -52,6 +52,9 @@ export class Plain {
         if (!p) { on = false; continue; } if (on) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); on = true; }
       x.stroke();
     }
+    // a shade behind the words
     x.globalAlpha = 1;
+    const q = H / innerHeight, y = (v.boxes[0][1] - v.boxes[0][3]) * q, g = x.createLinearGradient(0, y - 90 * q, 0, y + 10 * q);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.78)"); x.fillStyle = g; x.fillRect(0, y - 90 * q, W, H);
   }
 }

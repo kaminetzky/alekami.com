@@ -378,12 +378,15 @@ export function createRenderer(canvas) {
     const D = 57.2958, sa = Math.asin(s.sun[2]) * D, ma = Math.asin(s.moon[2]) * D;
     const moonE = 2.4e-6 * Math.pow(s.moonLit, 2.2);
     const t1 = lerpAmb(0, sa), h1 = lerpAmb(1, sa), t2 = lerpAmb(0, ma), h2 = lerpAmb(1, ma);
-    const T0 = [0, 1, 2].map((i) => t1[i] + moonE * t2[i] + [3.4e-9, 4.4e-9, 6.0e-9][i]), H0 = [0, 1, 2].map((i) => h1[i] + moonE * h2[i] + [4.4e-9, 5.6e-9, 6.6e-9][i]);
+    const T0 = [0, 1, 2].map((i) => t1[i] + moonE * t2[i] + [2.0e-9, 2.6e-9, 3.6e-9][i]), H0 = [0, 1, 2].map((i) => h1[i] + moonE * h2[i] + [2.6e-9, 3.3e-9, 4.2e-9][i]);
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const Lv = lum(T0) * 0.35 + lum(H0) * 0.65 + 1.5e-8;
     const night = Math.max(0, Math.min(1, (-4.5 - sa) / 5)), ml = moonE * (lum(t2) * 0.35 + lum(h2) * 0.65);
-    const aim = 0.30 * Math.pow(Lv / 0.03, 0.115), away = 1 + 0.9 * (s.away || 0) * Math.max(0, Math.min(1, (-1 - sa) / 4)), exp = (aim / Lv) * away * (1 - 0.42 * Math.max(0, Math.min(1, (sa - 3) / 25))) * (1 - 0.56 * night * (ml / (ml + 3e-8)));
-    return { exp, night, moonE, sa, ma, keyMoon: sa < -4.6 ? 1 : 0, ambT: T0.map((x) => x * exp), ambH: H0.map((x) => x * exp) };
+    // eyes used to the dark: once the last twilight is gone the picture opens up, most of all when there is no Moon
+    const rest = Math.max(1e-10, Lv - 1.5e-8 - ml), dk = Math.max(0, Math.min(1, Math.log(5e-7 / rest) / Math.log(25))), dark = night * dk * dk * (3 - 2 * dk), mf = ml / (ml + 3e-8);
+    const lift = Math.exp(Math.log(1 - 0.56 * night * mf) * (1 - dark) + (Math.log(4.0) * (1 - mf) + Math.log(0.66) * mf) * dark), blind = dark * (1 - mf);
+    const aim = 0.30 * Math.pow(Lv / 0.03, 0.115), away = 1 + 0.9 * (s.away || 0) * Math.max(0, Math.min(1, (-1 - sa) / 4)), exp = (aim / Lv) * away * (1 - 0.42 * Math.max(0, Math.min(1, (sa - 3) / 25))) * lift;
+    return { exp, night, dark, mf, blind, moonE, sa, ma, keyMoon: sa < -4.6 ? 1 : 0, ambT: T0.map((x) => x * exp), ambH: H0.map((x) => x * exp) };
   }
 
   // Everything beyond the glass
@@ -421,10 +424,11 @@ export function createRenderer(canvas) {
     frame++;
     const j = frame % 8, jit = [[-0.25, -0.25], [0.25, 0.25], [0.25, -0.25], [-0.25, 0.25], [0, -0.375], [0.375, 0], [-0.375, 0], [0, 0.375]][j];
     const field = { uN: T.noise, uW: T.weather, uDrift: s.drift, uSkyCfg: s.cfg };
-    const glow = 5.5e-7 * E * L.night, glowE = [glow, glow * 0.58, glow * 0.26];
+    const glow = 5.5e-7 * E * L.night * (1 - 0.62 * L.blind), glowE = [glow, glow * 0.58, glow * 0.26];
+    const near = 1 - 0.7 * L.blind; // lamps stay as bright as they looked before the eyes opened
     move[0] = s.moved; move[1] = 0; move[2] = 0;
     to(F.low);
-    use("clouds", { ...lightU, uMoonE: L.keyMoon ? keyMoonE : moonE, ...field, uCam: cam, uProj: proj, uJit: jit, uRes: [V.lw, V.lh], uFrame: frame % 1024, uSteps: s.steps, uKeyMoon: L.keyMoon, uAmbT: L.ambT, uAmbH: L.ambH, uGlowE: glowE, uCity: s.cities, uFlash: s.flash, uFlashE: [1.5e-5 * E, 1.7e-5 * E, 2.3e-5 * E] });
+    use("clouds", { ...lightU, uMoonE: L.keyMoon ? keyMoonE : moonE, ...field, uCam: cam, uProj: proj, uJit: jit, uRes: [V.lw, V.lh], uFrame: frame % 1024, uSteps: s.steps, uKeyMoon: L.keyMoon, uAmbT: L.ambT, uAmbH: L.ambH, uGlowE: glowE.map((x) => x * (1 - 0.45 * L.blind)), uCity: s.cities, uFlash: s.flash, uFlashE: [1.0e-5 * E * near, 1.2e-5 * E * near, 1.7e-5 * E * near] });
     quad();
     const prev = histI; histI ^= 1;
     to(F.hist[histI]);
@@ -436,7 +440,7 @@ export function createRenderer(canvas) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.wingMS); gl.viewport(0, 0, V.ow, V.oh);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
-    const lamp = 0.65e-7 * E * (0.35 + 0.65 * L.night), red = side > 0 ? [lamp, lamp * 0.035, lamp * 0.02] : [lamp * 0.03, lamp * 0.85, lamp * 0.34], st = 1.7e-5 * E * s.strobe, be = 5e-7 * E * s.beacon;
+    const lamp = 0.65e-7 * E * near * (0.35 + 0.65 * L.night), red = side > 0 ? [lamp, lamp * 0.035, lamp * 0.02] : [lamp * 0.03, lamp * 0.85, lamp * 0.34], st = 1.7e-5 * E * near * s.strobe, be = 5e-7 * E * near * s.beacon;
     const eye = [-8.6 - 15.65 * Math.tan(s.look - 7.5 / D2), 1.35, 2.95];
     use("wing", { ...lightU, uBody: body, uCam: cam, uProj: proj, uEye: eye, uSide: side, uFlex: s.flex, uEnv: T.env, uEnvMap: envMap, uAmbT: L.ambT, uAmbH: L.ambH, uTipB: [wing.tip[0], wing.tip[1], wing.tip[2] + s.flex], uTipC: red.map((x) => x * 2.2), uStrobeC: [st, st, st * 1.05], uBeacon: [be, be * 0.05, be * 0.03], uKeyL: L.keyMoon });
     gl.bindVertexArray(wing.vao); gl.drawElements(gl.TRIANGLES, wing.n, gl.UNSIGNED_SHORT, 0);
@@ -452,7 +456,7 @@ export function createRenderer(canvas) {
     if (L.night > 0.001) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       const size = Math.max(3, 0.0032 / pix), area = (Math.PI / 4.5) * (size / 2) ** 2 * pix * pix;
-      use("star", { uT: T.trans, uMS: T.ms, uCam: cam, uProj: proj, uEq: s.eq, uH: s.h, uStarE: (2.0e-11 / area) * E * L.night * 4.2, uSize: size, uTime: s.calm ? 0 : s.t, uCloud: T.hist[histI], uWing: T.wing });
+      use("star", { uT: T.trans, uMS: T.ms, uCam: cam, uProj: proj, uEq: s.eq, uH: s.h, uStarE: (2.0e-11 / area) * E * L.night * 4.2 * (1 + 0.9 * L.blind), uBlind: L.blind, uSize: size, uTime: s.calm ? 0 : s.t, uCloud: T.hist[histI], uWing: T.wing });
       gl.bindVertexArray(stars.vao); gl.drawArrays(gl.POINTS, 0, stars.n);
       gl.disable(gl.BLEND);
     }
@@ -473,9 +477,9 @@ export function createRenderer(canvas) {
     use("up");
     let up = P[P.length - 1].a;
     for (let i = P.length - 2; i >= 0; i--) { to(P[i].fb); set({ uS: up, uB: P[i].a, uK: i === 0 ? 0.93 : 0.74 }); quad(); up = P[i].b; }
-    const wideI = Math.min(P.length - 2, 3);
+    const wideI = Math.min(P.length - 2, 3), sq = 0.34 * Math.max(0, Math.min(1, (-2 - L.sa) / 6));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, V.w, V.h);
-    use("comp", { uOut: T.out, uBloom: P[0].b, uWide: P[wideI].b, uScratch: T.scratch, uFrost: T.frost, uOutR: V.region, uView: view, uWin: win, uAsp: ASPECT, uGlassOff: s.glassOff, uSunQ: [(L.sunPx[0] - s.win[0]) / s.win[2], (L.sunPx[1] - s.win[1]) / s.win[2], 0], uAdapt: s.adapt, uFrame: s.calm ? 0 : compFrame++, uCabin: s.cabin, uNight: L.night, uPxr: 1 / s.pxr, uFade: s.fade, uSquash: 0.34 * Math.max(0, Math.min(1, (-2 - L.sa) / 6)) });
+    use("comp", { uOut: T.out, uBloom: P[0].b, uWide: P[wideI].b, uScratch: T.scratch, uFrost: T.frost, uOutR: V.region, uView: view, uWin: win, uAsp: ASPECT, uGlassOff: s.glassOff, uSunQ: [(L.sunPx[0] - s.win[0]) / s.win[2], (L.sunPx[1] - s.win[1]) / s.win[2], 0], uAdapt: s.adapt, uFrame: s.calm ? 0 : compFrame++, uCabin: s.cabin, uNight: L.night, uPxr: 1 / s.pxr, uFade: s.fade, uRead: s.read, uSquash: [sq, sq + L.dark * (0.04 - 0.09 * L.mf)] });
     quad();
   }
 

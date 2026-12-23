@@ -9,7 +9,7 @@ const ease = t => t * t * (3 - 2 * t), calm = matchMedia("(prefers-reduced-motio
 const PALETTE = [[.292, .280, .256], [.017, .0175, .0215], [.62, .50, .33], [.225, .0165, .0135], [.066, .078, .024]];
 
 let yarn;
-try { yarn = new Yarn(canvas); } catch (e) { console.warn(e); fallback(); }
+try { yarn = new Yarn(canvas); } catch (e) { console.warn(e); }
 
 const sim = new Sim(), sound = new Sound();
 let g, chart, comp, N = 0, S = 0, U = 0, target = 0, par = 0, act = 0, mode = "idle", since = 0, now = 0;
@@ -24,13 +24,13 @@ const count = () => S.toLocaleString("en-US");
 const hours = () => { const h = Math.round(S / 1500); return NUM[clamp(h, 1, 12)] + (h > 1 ? " HOURS" : " HOUR"); };   // a steady hand makes about 25 stitches a minute
 const LINES = {
   open: () => ({ parts: [{ text: g.cols < 60 ? "THIS\nWEBSITE IS\nKNITTED." : g.H < 520 ? "THIS WEBSITE IS KNITTED." : "THIS WEBSITE\nIS KNITTED.", faces: g.H < 520 ? ["small"] : undefined }, { text: g.cols < 60 ? "PLEASE\nDO NOT\nPULL THE" : g.H < 520 ? "PLEASE DO NOT PULL THE" : "PLEASE DO NOT\nPULL THE", gap: 3, faces: g.H < 520 ? ["small"] : undefined }, { text: "LOOSE THREAD.", gap: 3, color: MADDER }], a: MADDER, b: DARK, tail: 2, loose: 13, next: "count" }),
-  count: () => ({ parts: [{ text: "THAT WAS" }, { text: count(), color: MOSS, faces: ["huge", "big"], gap: 4 }, { text: "STITCHES.", gap: 4 }, { gap: 4, text: `${hours()} BY HAND.`, faces: ["tall", "small"] }], a: MOSS, b: DARK, tail: 2, loose: 8, next: "moved" }),
+  count: () => ({ parts: [{ text: "THAT WAS" }, { text: count(), color: MOSS, faces: ["huge", "big"], gap: 3 }, { text: "STITCHES.", gap: 6 }, { gap: 3, text: `${hours()} BY HAND.`, faces: ["tall", "small"] }], a: MOSS, b: DARK, tail: 2, loose: 8, next: "moved" }),
   moved: () => ({ parts: [{ text: "WE HAVE MOVED THE THREAD." }], a: MADDER, b: OAT, tail: 2, loose: 6, left: true, next: "none" }),
   none: () => ({ parts: [{ text: "THERE IS\nNO THREAD." }], a: OAT, b: DARK, tail: 2, hemColor: GROUND, next: "fine" }),
   fine: () => ({ parts: [{ text: "FINE.", faces: ["huge", "big"] }, { text: "HERE.", faces: ["huge", "big"], gap: 4 }], a: MADDER, b: DARK, tail: 4, loose: 19, arrow: true, bands: ["dots"], next: "write" }),
   write: () => ({ parts: [{ text: act === "own" ? "KNIT SOMETHING ELSE." : act === "write" ? "IT IS STILL\nYOUR TURN." : gift ? "KNIT SOMETHING BACK." : "KNIT SOMETHING YOURSELF." }], a: MADDER, b: DARK, tail: 1, loose: g.cols < 60 ? 5 : 8, bands: ["mid", "low", "dots"], next: "write" }),
   gift: () => ({ ...signature(message), tail: 2, loose: 9, next: "guilt" }),
-  guilt: () => ({ parts: [{ text: "THAT WAS" }, { text: count(), color: MOSS, faces: ["huge", "big"], gap: 4 }, { text: "STITCHES.", gap: 4 }, { gap: 4, text: "SOMEBODY LIKED YOU.", faces: ["tall", "small"] }], a: MOSS, b: DARK, tail: 2, loose: 8, next: "write" }),
+  guilt: () => ({ parts: [{ text: "THAT WAS" }, { text: count(), color: MOSS, faces: ["huge", "big"], gap: 3 }, { text: "STITCHES.", gap: 6 }, { gap: 3, text: "SOMEBODY LIKED YOU.", faces: ["tall", "small"] }], a: MOSS, b: DARK, tail: 2, loose: 8, next: "write" }),
   own: () => ({ ...signature(message), tail: 1, loose: g.cols < 60 ? 5 : 9, next: "write" }),
 };
 // the words choose the band and the dye, so the same words always make the same cloth
@@ -56,7 +56,7 @@ function setLine(name, same) {
 let line;
 const sentence = s => s.toLowerCase().replace(/(^|[.?!] )([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/@/g, "love").replace(/\n/g, " ");
 function arrow(l) {                                            // knitted, and pointing at the thread it means
-  const { cols, rows } = g, end = rows - 4, top = Math.min(end - 12, comp.textBottom + 3), c0 = S % cols - (cols < 60 ? 0 : 1);
+  const { cols, rows } = g, end = rows - 4, top = Math.min(end - 10, comp.textBottom + 3), c0 = S % cols - (cols < 60 ? 0 : 1);
   for (let r = top; r < end; r++) for (let q = -5; q <= 5; q++) {
     const d = end - 1 - r, on = d < 6 ? Math.abs(q) <= d : Math.abs(q) <= 1;
     const i = r * cols + c0 + q; if (c0 + q < cols && r >= 0) { if (on) chart[i] = l.a; else if (Math.abs(q) <= (d < 7 ? d + 1 : 2)) chart[i] = GROUND; }
@@ -64,7 +64,7 @@ function arrow(l) {                                            // knitted, and p
 }
 
 function layout(keep) {
-  const W = innerWidth, H = canvas.clientHeight || innerHeight, frac = S ? U / S : 1;
+  const W = innerWidth, H = canvas.clientHeight || innerHeight, frac = S ? U / S : 1, auto = keep && mode === "pull" && grabbed && grabbed.auto > 200 && !grabbed.wheel ? grabbed.auto / N : 0;
   g = gauge(W, H); N = g.cols * g.rows;
   const base = Math.min(devicePixelRatio || 1, W < 600 ? 2.5 : 2), most = 7.2e6;
   const dpr = Math.min(base, Math.sqrt(most / (W * H))) * [1, .8, .64, .5][quality];
@@ -78,6 +78,7 @@ function layout(keep) {
     if (U < S) { sim.scatter(Math.max(1, N + line.tail - U - 12), W * .6); }
     if (mode === "idle" && U > 0) { sim.Y = N + sim.T - sim.out - U; const F = front(); sim.hang(F.x, F.y); }
     if (mode === "knit" || mode === "enter") { knitFrom = U; since = 0; mode = "knit"; needleIn = 1; const F = front(); sim.Y = 8; sim.out = N + sim.T - U - 8; sim.hang(F.x, F.y); }
+    if (auto && mode === "idle") rip(auto * N);                  // a phone that puts its keyboard away must not stop the needles from getting their yarn
   }
   fxS = W / 2; wake();
 }
@@ -114,7 +115,7 @@ function grab(x, y, auto) {
 function release() {
   if (!hand) return;
   if (sim.n > 0) { sim.first = Math.min(sim.first, sim.n - 1); }
-  hand = null; grabbed = null; canvas.classList.remove("held"); if (mode === "pull") { mode = "idle"; since = 0; }
+  sim.fold(); hand = null; grabbed = null; canvas.classList.remove("held"); if (mode === "pull") { mode = "idle"; since = 0; }
   tensTo = 0; sound.run(0); wake();
   if (act === "own" && U === S) showLabel();
 }
@@ -133,13 +134,14 @@ function pulling(dt) {
   if (grabbed.auto) want = grabbed.auto;
   v += (want - v) * (1 - Math.exp(-dt * (want > v ? 2.2 : 7)));
   if (v < .4 && want === 0) v = 0;
-  let need = D / hi - sim.Y, dU = v * dt;
+  let need = D / hi - sim.Y + sim.down, dU = v * dt;
   if (need > dU) dU += Math.min(need - dU, dt * 260);
   dU = Math.min(dU, target);
   target -= dU; sim.Y += dU; pullTime += dt;
   tensTo = clamp(.22 + p * .55 + v / 900 + (need > 0 ? .25 : 0), 0, 1.25);
-  const spare = sim.Y - D / hi * 1.015 - .15;
-  if (spare > 0 && v > 1.5) sim.feed(Math.min(spare, v * dt * 1.6 + spare * dt * 6), h.x, h.y, h.vx, h.vy, v);
+  const small = grabbed.auto < 200 && !grabbed.wheel;            // the thread's own little tugs only make it longer
+  let spare = sim.Y - sim.down - D / hi * 1.015 - .15; sim.sag(h.x, h.y - h.z * .3, v, dt, spare); spare = sim.Y - sim.down - D / hi * 1.015 - .15;
+  if (spare > 0 && v > 1.5 && !small) sim.feed(Math.min(spare, v * dt * 1.6 + spare * dt * 6), h.x, h.y, h.vx, h.vy, v);
   const L = Math.hypot(h.x - F.x, h.y - F.y) || 1; h.dx = (h.x - F.x) / L; h.dy = (h.y - F.y) / L;
 }
 
@@ -216,7 +218,7 @@ function restitch(now_) {
     const col = i => i % g.cols, row = i => i / g.cols | 0;
     diff.sort((a, b) => (want[a] ? 1 : 0) - (want[b] ? 1 : 0) || col(a) - col(b) || row(a) - row(b)); queue = diff.map(i => [i, want[i]]);
   }
-  yarn.chart(chart, g.cols, g.rows); wake();
+  yarn.chart(chart, g.cols, g.rows); keyboard(); wake();
 }
 function sewing(dt) {
   let dirty = false;
@@ -234,9 +236,11 @@ function finish() {                                            // the visitor ha
   const t = clean(typed); if (!t || act !== "write" || mode !== "idle") return;
   message = t; wanted = "own"; hideLabel(); $("type").blur(); cursorCells = []; queue = []; yarn.chart(chart, g.cols, g.rows);
   try { history.replaceState(null, "", "#" + link(t)); } catch {}
-  const e = M - 1; sound.start(); if (grab(sim.sx[e], sim.sy[e], N / 1.7)) { hand.tx = clamp(sim.sx[e] - g.W * .25, 30, g.W - 30); hand.ty = sim.floor - 30; held = 9; }
+  sound.start(); rip(N / 1.7);
 }
-const link = t => encodeURIComponent(t).replace(/%20/g, "+").replace(/'/g, "%27");
+function rip(rate) { const e = M - 1; if (grab(sim.sx[e], sim.sy[e], rate)) { hand.tx = clamp(sim.sx[e] - g.W * .25, 30, g.W - 30); hand.ty = sim.floor - 30; held = 9; } }
+// everything but letters and digits is escaped, because chat programs cut a full stop off the end of a link
+const link = t => [...t].map(c => c === " " ? "+" : /[A-Za-z0-9]/.test(c) ? c : encodeURIComponent(c).replace(/^[^%]$/, c => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"))).join("");
 function fromHash() { try { return clean(decodeURIComponent(location.hash.slice(1).slice(0, 600).replace(/\+/g, " "))); } catch { return ""; } }
 
 // The clock. It stops when nothing moves and is set again by a hand, a breeze or an impatient thread.
@@ -288,7 +292,7 @@ function tick(h) {
   if (mode === "pull") { pulling(h); if (target <= 0) gone(); }
   else if (mode === "empty") { v = 0; if (since > .9 && (sim.awake < 30 || since > 2.2)) startKnit(); }
   else if (mode === "enter" || mode === "knit") knitting(h);
-  else { v *= Math.exp(-h * 9); if (mode === "leave" && since > .3) { mode = "idle"; since = 0; needleRate = 0; idleFor = 0; if (act === "own") showLabel(); if (act === "write") openInput(); } }
+  else { v *= Math.exp(-h * 9); if (mode === "leave" && since > .3) { mode = "idle"; since = 0; needleRate = 0; idleFor = 0; if (!calm.matches) { sim.heave = 2600; stir(3600, 480); } if (act === "own") showLabel(); if (act === "write") openInput(); } }
   if (mode === "pull" && hand) sound.run(clamp(v / 900, 0, 1));
   // the cloth follows with some spring
   tens += (tensTo - tens) * (1 - Math.exp(-h * 14));
@@ -316,21 +320,21 @@ function render(dt) {
   yarn.draw(scene); placeButton();
 }
 let btnX = -1, btnY = -1;
-function placeButton() { const x = Math.round(clamp(sim.sx[M >> 1] - 22, 0, g.W - 44)), y = Math.round(clamp(sim.sy[M >> 1] - 44, 0, g.H - 88)); if (Math.abs(x - btnX) + Math.abs(y - btnY) > 3) { btnX = x; btnY = y; $("thread").style.transform = `translate(${x}px,${y}px)`; } }
+function placeButton() { const x = Math.round(clamp(sim.sx[M >> 1] - 22, 0, g.W - 44)), y = Math.round(clamp(sim.sy[M >> 1] - 44, 0, g.H - 88) - shift); if (Math.abs(x - btnX) + Math.abs(y - btnY) > 3) { btnX = x; btnY = y; $("thread").style.transform = `translate(${x}px,${y}px)`; } }
 
 // Hands
 const nearest = (x, y) => { let d = 1e9; if (U > 0) for (let i = 0; i < M; i++) d = Math.min(d, Math.hypot(sim.sx[i] - x, sim.sy[i] + sim.sz[i] * .3 - y)); return d; };
 const inReach = (x, y, touch) => mode !== "empty" && mode !== "enter" && (nearest(x, y) < (touch ? 64 : 42) || (U > 0 && y > yb() + 6 && nearest(x, y) < (touch ? 260 : 200)) || mode === "knit" && y > yb() + 6);
-let pid = null;
+let pid = null, shift = 0;
 canvas.addEventListener("pointerdown", e => {
   if (pid !== null || e.button > 0) return; if (e.pointerType === "mouse" || sound.ctx) sound.start(); touched = true; idleFor = 0; tugs = 0;
   if (grabbed && grabbed.auto) { if (wanted) return; release(); }
-  if (inReach(e.clientX, e.clientY, e.pointerType !== "mouse") && grab(e.clientX, e.clientY)) { pid = e.pointerId; try { canvas.setPointerCapture(pid); } catch {} e.preventDefault(); }
+  if (inReach(e.clientX, e.clientY + shift, e.pointerType !== "mouse") && grab(e.clientX, e.clientY + shift)) { pid = e.pointerId; try { canvas.setPointerCapture(pid); } catch {} e.preventDefault(); }
   else if (act === "write") openInput(true); else if (mode === "idle") { sim.gust = 1500; setTimeout(() => sim.gust = 0, 500); wake(); }
 });
 canvas.addEventListener("pointermove", e => {
-  if (e.pointerId === pid && hand) { hand.tx = e.clientX; hand.ty = e.clientY; return; }
-  if (e.pointerType === "mouse" && pid === null) { const n = inReach(e.clientX, e.clientY); canvas.classList.toggle("near", n); canvas.classList.toggle("text", !n && act === "write" && mode === "idle"); }
+  if (e.pointerId === pid && hand) { hand.tx = e.clientX; hand.ty = e.clientY + shift; return; }
+  if (e.pointerType === "mouse" && pid === null) { const n = inReach(e.clientX, e.clientY + shift); canvas.classList.toggle("near", n); canvas.classList.toggle("text", !n && act === "write" && mode === "idle"); }
 });
 const up = e => { if (e.pointerId === pid) { pid = null; if (hand && !(grabbed && grabbed.auto)) release(); if (act === "write" && mode === "idle") openInput(true); } };
 addEventListener("pointerup", up); addEventListener("pointercancel", up); canvas.addEventListener("lostpointercapture", up);
@@ -342,7 +346,15 @@ let key = null, keyAt = 0;
 $("thread").addEventListener("click", () => {                  // assistive technology can only click, so one click pulls it all
   if (performance.now() - keyAt < 700 || hand || !(U > 0)) return; const e = M - 1; touched = true; if (grab(sim.sx[e], sim.sy[e], N / 6)) { hand.tx = clamp(sim.sx[e] - g.W * .2, 40, g.W - 40); hand.ty = sim.floor - 20; }
 });
-if (window.visualViewport) visualViewport.addEventListener("resize", () => document.documentElement.style.setProperty("--kb", Math.max(0, innerHeight - visualViewport.height) + "px"));
+// A phone's keyboard covers the lower half: the label sits on top of it, and the cloth is drawn up until the cursor can be seen.
+function keyboard() {
+  const vv = window.visualViewport; if (!vv || !yarn) return;
+  const zoomed = vv.scale > 1.05, seen = vv.height + vv.offsetTop, typing = document.activeElement === input && act === "write" && mode === "idle" && !zoomed && g.H - seen > 80;
+  document.documentElement.style.setProperty("--kb", (zoomed ? 0 : Math.max(0, innerHeight - seen)) + "px");
+  const s = typing ? Math.round(clamp(g.top + (comp.end.row + comp.end.h + 2) * g.rh + 78 - seen, 0, g.H * .75)) : 0;
+  if (s !== shift) { shift = s; canvas.style.transform = s ? `translateY(${-s}px)` : ""; btnY = -1; placeButton(); }
+}
+if (window.visualViewport) for (const t of ["resize", "scroll"]) visualViewport.addEventListener(t, keyboard);
 addEventListener("keydown", e => {
   if (!yarn || e.metaKey || e.ctrlKey || e.altKey) return;
   const el = document.activeElement, onTag = el && (el.classList.contains("tag") || el.classList.contains("label")), typing = act === "write" && mode === "idle";
@@ -370,6 +382,7 @@ input.addEventListener("input", () => {
   const raw = input.value, t = clean(raw, true); if (t !== raw) input.value = t; if (t === typed) return; typed = t; idleFor = 0; sound.start(); restitch();
   $("words").textContent = t ? sentence(t.replace("<", "")) : sentence(line.parts[0].text); if (clean(t)) label("KNIT IT", finish); else hideLabel();
 });
+input.addEventListener("blur", keyboard);
 input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); finish(); } });
 
 // Ribbon: the words on the labels are woven too, one thread per square.
@@ -412,8 +425,8 @@ function fallback() {
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; clearTimeout(alarm); alarm = 0; sound.sleep(); if (key || pid !== null) { key = null; pid = null; release(); } } else { sound.wake(); wake(); } });
 let rt = 0;
 addEventListener("resize", () => {
-  if (!yarn) return; const W = innerWidth, H = canvas.clientHeight; if (W === g.W && Math.abs(H - g.H) < 1) return;
-  if (W === g.W && document.activeElement === input && matchMedia("(pointer: coarse)").matches) return;      // that is only the keyboard
+  if (!yarn) return; canvas.style.height = ""; const W = innerWidth, H = canvas.clientHeight; if (W === g.W && Math.abs(H - g.H) < 1) return;
+  if (W === g.W && document.activeElement === input && matchMedia("(pointer: coarse)").matches) { canvas.style.height = g.H + "px"; keyboard(); return; }      // that is only the keyboard
   clearTimeout(rt); rt = setTimeout(() => layout(true), 120);
 });
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); if (raf) cancelAnimationFrame(raf); raf = 0; });
@@ -428,10 +441,17 @@ function begin() {
     sim.px = g.W * .5; sim.py = sim.floor - 60;
   }
   const F = front(); fxS = F.x; sim.hang(F.x, F.y); if (mode === "idle") for (let i = 0; i < 240; i++) sim.step(1 / 120, front(), null);
-  wake();
+  wake(); clearTimeout(hintA); clearTimeout(hintB);
+  if (!gift && !calm.matches) {                                // the first second: the thread stirs, then gives itself a little tug
+    hintA = setTimeout(() => { if (mode === "idle" && !touched) { sim.heave = 4700; stir(1500, 330); } }, 250);
+    hintB = setTimeout(() => { if (mode === "idle" && !touched && !document.hidden) { idleFor = 3; nudge(); } }, 2300);
+  }
 }
+// a breath of wind that carries the end of the thread towards the middle of the window
+function stir(gust, ms) { sim.time = front().x < g.W / 2 ? 1.6 : 2.6; sim.gust = gust; setTimeout(() => sim.gust = sim.heave = 0, ms); wake(); }
+let hintA = 0, hintB = 0;
 if (yarn) {
   yarn.palette(PALETTE); message = fromHash(); gift = !!message; layout(false); begin();
   window.__loose = { sim, yarn, get s() { return { act, mode, U, N, v, tens, n: sim.n, out: sim.out, Y: sim.Y, awake: sim.awake, quality, frameMs, running: !!raf, cols: g.cols, rows: g.rows, w: g.w, message }; }, go(name, part = 1) { release(); needles = null; mode = "idle"; setLine(name); sim.reset(g, line.tail); U = target = lastCount = Math.floor(S * part); sim.Y = N + sim.T - S; if (part < 1) { sim.scatter(Math.max(1, N + sim.T - U - 9), g.W * .5); sim.Y = 9; sim.out = N + sim.T - U - 9; } const F = front(); sim.hang(F.x, F.y); if (act === "write") openInput(); wake(); } };
-}
+} else fallback();
 void measure; void LOOP;
