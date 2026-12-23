@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Will It Fly?</title>
+<meta name="description" content="Draw a wing, a fish or a chair. A wind tunnel measures it at every angle, then you throw it off a cliff.">
+<meta name="theme-color" content="#0b0b0a">
+<meta property="og:title" content="Will It Fly?">
+<meta property="og:description" content="Draw a wing, a fish or a chair. A wind tunnel measures it at every angle, then you throw it off a cliff.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b0a'/%3E%3Cg fill='none' stroke='%23e9e6dc' stroke-width='1.6'%3E%3Cpath d='M32 5H0M32 27H0M32 10C22 10 20 7 14 7S6 10 0 10M32 22c-10 0-12 3-18 3s-8-3-14-3'/%3E%3C/g%3E%3Cpath d='M26 16c-3-5-12-5-17-1l-4-4v10l4-4c5 4 14 4 17-1z' fill='%23ff4f00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="gl.js"><link rel="modulepreload" href="tunnel.js"><link rel="modulepreload" href="survey.js">
+<link rel="modulepreload" href="smoke.js"><link rel="modulepreload" href="winter.js"><link rel="modulepreload" href="ink.js">
+<link rel="modulepreload" href="flight.js"><link rel="modulepreload" href="shape.js"><link rel="modulepreload" href="codec.js"><link rel="modulepreload" href="sound.js">
+</head>
+<body class="dark">
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="ink" role="img" aria-label="A smoke tunnel. Draw a shape in it with one stroke, then throw it off a cliff."></canvas>
+
+<header>
+  <a class="home" href="../" aria-label="Back to the collection"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.2 10.2h8.6v8.6h-8.6z" fill="currentColor"/></svg></a>
+  <h1>Will it fly?</h1>
+  <button id="snd" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 7.2h3.6L10 3v14l-4.4-4.2H2z" fill="currentColor"/><path class="on" d="M12.8 6.5q2.6 3.5 0 7M15.4 4q4.6 6 0 12" fill="none" stroke="currentColor" stroke-width="1.7"/><path class="no" d="M12.7 7.3l5.4 5.4M18.1 7.3l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+</header>
+
+<section id="score" hidden aria-hidden="true"><b id="metres">0.0</b><i>m</i><span id="best"></span></section>
+
+<footer>
+  <p id="say" role="status"></p>
+  <nav id="acts" aria-label="What to do next"></nav>
+</footer>
+
+<button id="clipKey" class="ghost" hidden aria-label="Clip. Arrow keys move it along the shape."></button>
+<button id="throwKey" class="ghost" hidden aria-label="Throw. Left and right set the pull, up and down the angle, Enter lets go."></button>
+
+<div id="plain" hidden></div>
+<noscript><p class="noscript">This page needs JavaScript: the wind is computed here, on your machine.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

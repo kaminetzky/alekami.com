@@ -1,0 +1,8 @@
+// The lab: a collection of small sites at lab.alekami.com, served as plain static files from lab/public.
+// Deploy from the repository root with: npx wrangler@4 deploy -c lab/wrangler.jsonc
+{
+  "name": "alekami-lab",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "lab.alekami.com", "custom_domain": true }]
+}

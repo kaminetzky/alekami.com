@@ -1,0 +1,83 @@
+/* The words around the letter are set like the printed instructions on an air letter:
+   a plain English sans, in the printer's blue. */
+:root {
+  --print: #173358;
+  --ink: #0f2145;
+  --u: 1; --mx: 0px; --my: 0px; --dx: 24px;
+  --l: calc(var(--mx) + max(22px, env(safe-area-inset-left)));
+  --r: calc(var(--mx) + max(22px, env(safe-area-inset-right)));
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html { background: #c4dbe8; }
+body {
+  height: 100dvh; position: relative;
+  color: var(--print);
+  font: 400 15px/1.35 "Gill Sans", "Gill Sans MT", Cabin, "Trebuchet MS", sans-serif;
+  letter-spacing: .012em;
+  word-spacing: .06em;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+#page { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 1.5px solid var(--print); outline-offset: 5px; border-radius: 2px; }
+
+#dots { position: absolute; touch-action: none; cursor: default; }
+#dots.near { cursor: pointer; }
+#dots:focus-visible { outline: none; }
+
+#foot { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: calc(12px * var(--u)); }
+#say { font-size: calc(22px * var(--u)); line-height: 1.28; transition: opacity .45s; min-height: 3.84em; text-wrap: balance; }
+#say.gone { opacity: 0; }
+#read { position: relative; padding: 6px 4px 10px; margin: -6px -4px; opacity: 0; transition: opacity .9s; touch-action: manipulation; }
+#read:focus-visible { outline-offset: 0; }
+#read.on { opacity: 1; }
+#read.busy { opacity: .3; cursor: default; }
+#read canvas { display: block; }
+#read::after {
+  content: ""; position: absolute; left: 6px; right: 10px; bottom: 8px; height: 2px;
+  background: var(--ink); border-radius: 2px; transform: rotate(-.5deg) scaleX(0); transform-origin: 0 50%;
+  transition: transform .5s cubic-bezier(.3,.1,.2,1), opacity .2s;
+}
+#read.on:not(.busy)::after { transform: rotate(-.5deg) scaleX(1); opacity: .5; }
+@media (hover: hover) { #read.on:not(.busy):hover::after { opacity: 1; } }
+#after { display: flex; gap: 8px 22px; flex-wrap: wrap; opacity: 0; transition: opacity 1.6s; font-size: max(15px, calc(16px * var(--u))); }
+#after.on { opacity: 1; }
+#after button, #home, #sound {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
+  text-decoration-color: rgb(23 51 88 / .4); transition: text-decoration-color .2s, opacity 1.6s;
+}
+#after button:hover, #home:hover, #sound:hover { text-decoration-color: currentColor; }
+[hidden] { display: none !important; }
+
+#home, #sound, #honest { position: absolute; color: var(--print); font-size: max(14px, calc(15px * var(--u))); }
+#home, #sound { top: calc(var(--my) + max(16px, env(safe-area-inset-top))); }
+#home::before, #sound::before, #after button::before { content: ""; position: absolute; inset: -12px -10px; }
+#after button { position: relative; }
+#home { left: var(--l); }
+#sound { right: var(--r); }
+#honest { left: var(--l); bottom: calc(var(--my) + max(14px, env(safe-area-inset-bottom))); transition: opacity 2.5s; text-wrap: balance; }
+.quiet { --print: #0a1a33; }
+.quiet #honest { opacity: 0; }
+
+[data-lie="side"] :is(#home, #sound) { top: calc(var(--my) + 20px * var(--u)); }
+[data-lie="side"] #honest { left: var(--dx); bottom: calc(var(--my) + 22px * var(--u)); width: calc(250px * var(--u)); }
+[data-lie="side"] #sound { right: auto; left: var(--dx); }
+[data-lie="side"] #after { flex-direction: column; }
+[data-lie="low"] #foot { gap: 4px; }
+[data-lie="low"] #say { font-size: 15px; min-height: 2.56em; }
+[data-lie="low"] #honest { left: var(--dx); bottom: 8px; font-size: 13px; line-height: 1.25; width: 200px; }
+[data-lie="low"] #sound { right: auto; left: var(--dx); }
+[data-lie="low"] :is(#home, #sound) { top: 14px; font-size: 14px; }
+[data-lie="low"] #after { gap: 8px 16px; font-size: 14px; }
+[data-lie="tall"] #say { font-size: max(19px, calc(22px * var(--u))); }
+[data-lie="tall"] #say, [data-lie="phone"] #say { min-height: 1.28em; }
+[data-lie="phone"] #say { font-size: 17.5px; }
+[data-lie="phone"] #foot { gap: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  #read, #read::after, #after, #say, #honest { transition-duration: .01s; }
+}

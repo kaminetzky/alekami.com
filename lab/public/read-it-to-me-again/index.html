@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read it to me again</title>
+<meta name="description" content="A small neural network learns a letter by heart. Then you take its neurons away, one dot at a time.">
+<meta name="theme-color" content="#c4dbe8">
+<meta property="og:title" content="Read it to me again">
+<meta property="og:description" content="A small neural network learns a letter by heart. Then you take its neurons away, one dot at a time.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cfe2ed'/%3E%3Cg fill='%2314233f'%3E%3Ccircle cx='8' cy='11' r='2.6'/%3E%3Ccircle cx='16' cy='11.4' r='2.3'/%3E%3Ccircle cx='8.3' cy='20.6' r='2.4'/%3E%3Ccircle cx='24' cy='20.3' r='2.7'/%3E%3C/g%3E%3Cg fill='none' stroke='%2314233f' stroke-opacity='.35'%3E%3Ccircle cx='24' cy='11' r='2.4'/%3E%3Ccircle cx='16' cy='20.6' r='2.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="net.js">
+<link rel="modulepreload" href="hand.js">
+<link rel="modulepreload" href="ink.js">
+</head>
+<body>
+<h1 class="unseen">Read it to me again</h1>
+<canvas id="page" role="img" aria-label="A handwritten letter on pale blue paper, and under it the dots that remember it"></canvas>
+<p id="letter" class="unseen"></p>
+<button id="dots" type="button" aria-label="The dots. Arrow keys choose one, Enter takes it away."></button>
+<div id="foot">
+  <p id="say" role="status"></p>
+  <button id="read" type="button" hidden>
+    <canvas aria-hidden="true"></canvas><span class="unseen">Read it to me again</span>
+  </button>
+  <p id="after" hidden>
+    <button id="keep" type="button">keep the page</button>
+    <button id="link" type="button">copy a link to it</button>
+    <button id="anew" type="button">begin again</button>
+  </p>
+</div>
+<a id="home" href="../" aria-label="Back to the lab">the lab</a>
+<button id="sound" type="button" aria-pressed="false">hear the pencil</button>
+<p id="honest">This is a small neural network. It is not a brain.</p>
+<noscript><p style="padding:2rem">The letter is learned by a program, and this browser does not run programs.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

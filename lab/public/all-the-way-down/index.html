@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All the Way Down</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Press a key on a small machine, then follow that one press into the chip, through the adder and a single gate, to the charge under one transistor.">
+<meta name="theme-color" content="#1b2632">
+<meta property="og:title" content="All the Way Down">
+<meta property="og:description" content="Press one key, then follow it into the chip until you reach the electrons.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b2632'/%3E%3Crect x='3' y='11' width='26' height='10' fill='%2345ad61'/%3E%3Crect x='13' y='3' width='6' height='26' fill='%23e03d30'/%3E%3Crect x='3' y='12' width='7' height='8' fill='%233875db'/%3E%3Crect x='5' y='14.5' width='3' height='3' fill='%230c1116'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="gl.js"><link rel="modulepreload" href="cpu.js"><link rel="modulepreload" href="layout.js"><link rel="modulepreload" href="story.js"><link rel="modulepreload" href="sim.js"><link rel="modulepreload" href="program.js"><link rel="modulepreload" href="placement.js"><link rel="modulepreload" href="machine.js"><link rel="modulepreload" href="trace.js"><link rel="modulepreload" href="notes.js">
+</head>
+<body>
+<canvas id="view" role="img" aria-label="A small hand held machine with a pixel fish on its screen, four keys, and a window showing its chip"></canvas>
+<canvas id="notes" aria-hidden="true"></canvas>
+<header id="title"><h1>All the way down</h1><p id="hint">Press a key.</p></header>
+<div id="keys"></div>
+<div id="shade" aria-hidden="true"></div>
+<section id="cap"><div aria-live="polite"><p id="line"></p><p id="model" hidden>An illustration, steered by the simulated voltages. Under the gate, one dot is 20,000 electrons.</p></div><div id="foot"><span id="bar"><i></i><b></b></span><span id="slow"></span><button id="up" hidden>Follow it back up</button></div><nav id="levels" aria-label="Depth"></nav></section>
+<button id="back" hidden>Back to the signal</button>
+<a id="home" href="../" aria-label="Back to the collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>
+<p id="sorry" hidden>This page draws a whole chip with WebGL 2, and this browser does not have it. The short version: you press a key, eight becomes seven, and a fish moves one dot to the left.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

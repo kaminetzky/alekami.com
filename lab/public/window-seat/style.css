@@ -1,0 +1,103 @@
+:root {
+  --ink: #efe4d3;
+  --quiet: #cdbfab;
+  --pad: 34px;
+  --l: max(var(--pad), env(safe-area-inset-left));
+  --r: max(var(--pad), env(safe-area-inset-right));
+  --b: max(var(--pad), env(safe-area-inset-bottom));
+  --t: max(26px, env(safe-area-inset-top));
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #15110e; overflow: hidden; overscroll-behavior: none; }
+body {
+  color: var(--ink);
+  font: 400 16px/1.4 Jost, "Futura PT", Futura, "Century Gothic", "Avenir Next", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+main { position: fixed; inset: 0; height: 100dvh; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity 1.1s ease; outline: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#view.lit { opacity: 1; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#home { position: absolute; left: calc(var(--l) - 12px); top: calc(var(--t) - 12px); padding: 12px; color: var(--quiet); line-height: 0; }
+
+#card { position: absolute; left: var(--l); bottom: calc(var(--b) - 3px); width: min(25vw, 330px); pointer-events: none; }
+#card p { text-wrap: balance; }
+#route { font-size: 23px; font-weight: 500; line-height: 1.18; letter-spacing: -0.005em; margin-bottom: 7px; }
+#seat { color: var(--quiet); font-variant-numeric: tabular-nums; }
+#note { min-height: 2.8em; margin-top: 12px; transition: opacity 0.9s ease; }
+#note.off { opacity: 0; }
+
+#controls { position: absolute; right: calc(var(--r) - 12px); bottom: calc(var(--b) - 10px); display: flex; flex-direction: column; align-items: flex-end; }
+button { font: inherit; color: var(--ink); background: none; border: 0; padding: 7px 12px; cursor: pointer; border-radius: 6px; white-space: nowrap; touch-action: manipulation; }
+#controls button, #home { transition: color 0.2s; }
+#controls button:hover, #home:hover { color: #fff; }
+#sound[aria-pressed="true"]::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f2a65a; margin-right: 8px; vertical-align: 2px; }
+:focus-visible { outline: 2px solid #f2a65a; outline-offset: 1px; }
+#view:focus-visible { outline: 2px solid #f2a65a; outline-offset: -3px; }
+
+#hint, #clock { position: absolute; left: 50%; bottom: calc(100dvh * 0.5 - var(--win) * 0.5 + var(--win) * 0.055); transform: translateX(-50%); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; text-shadow: 0 0 14px rgb(10 8 12 / 0.95), 0 0 4px rgb(10 8 12 / 0.75); }
+#hint.on, #clock.on { opacity: 1; }
+#clock { font-size: 30px; font-weight: 500; font-variant-numeric: tabular-nums; transition-duration: 0.35s; line-height: 1; }
+
+/* The words leave when nobody is asking for them */
+#card, #controls, #home { transition: opacity 1.6s ease; }
+.idle #card, .idle #controls, .idle #home { opacity: 0; }
+.tight #card { opacity: 0; transition-duration: 0.5s; }
+.idle #controls:focus-within, .idle #home:focus-visible { opacity: 1; }
+.idle { cursor: none; }
+
+#ticket { position: absolute; right: var(--r); bottom: var(--b); width: min(456px, calc(100vw - 2 * var(--pad))); padding: 22px 24px 20px; background: #e9dfcd; color: #2a211b; border-radius: 3px 3px 3px 3px; box-shadow: 0 1px 0 #fff6 inset, 0 18px 50px #0009; animation: up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#ticket[hidden] { display: none; }
+@keyframes up { from { transform: translateY(14px); opacity: 0; } }
+#ticket .lead { font-size: 21px; font-weight: 500; line-height: 1.2; margin-bottom: 16px; }
+#ticket .row { display: grid; grid-template-columns: 1fr 1fr 128px; gap: 12px; }
+#ticket label { font-size: 14px; color: #5a4a3e; min-width: 0; }
+#ticket select, #ticket input { display: block; width: 100%; min-width: 0; height: 40px; margin-top: 3px; font: 500 16px/1 Jost, Futura, "Century Gothic", system-ui, sans-serif; color: #2a211b; background: #f6efe2; border: 1px solid #b7a68f; border-radius: 4px; padding: 0 8px; appearance: none; -webkit-appearance: none; }
+#ticket input { text-align: left; }
+#answer { min-height: 1.4em; margin: 10px 0 6px; color: #7c2f14; font-size: 15px; }
+#ticket .acts { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-left: -12px; }
+#ticket .acts button { color: #2a211b; }
+#ticket .acts button[type="submit"] { background: #2b3a55; color: #f6efe2; padding-inline: 16px; margin-left: 12px; }
+#ticket .acts button:hover { background: #d9ccb5; }
+#ticket .acts button[type="submit"]:hover { background: #1f2b41; }
+#ticket :focus-visible { outline-color: #a4481c; }
+#ticket .fine { font-size: 13.5px; line-height: 1.4; color: #5a4a3e; margin-top: 14px; }
+.asking #controls { visibility: hidden; }
+
+.plain { position: fixed; inset: auto 24px 24px; text-align: center; }
+body.failed main { background: radial-gradient(60% 40% at 50% 46%, #f6c37e 0, #c9713f 30%, #4b3546 62%, #1c1a26 100%) center / min(58vh, 80vw) min(84vh, 116vw) no-repeat #15110e; }
+
+@media (min-width: 1900px) {
+  :root { --pad: 58px; }
+  body { font-size: 20px; }
+  #route { font-size: 31px; }
+  #card { width: 430px; }
+  #clock { font-size: 40px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  :root { --pad: 22px; --b: max(18px, env(safe-area-inset-bottom)); --t: max(12px, env(safe-area-inset-top)); }
+  #card { left: var(--l); right: var(--r); width: auto; bottom: calc(var(--b) + 48px); }
+  #route { font-size: 21px; margin-bottom: 2px; }
+  #note { margin-top: 6px; min-height: 2.8em; }
+  #controls { left: calc(var(--l) - 12px); right: calc(var(--r) - 12px); flex-direction: row; justify-content: space-between; }
+  #controls button { padding: 10px 9px; }
+  #controls { left: calc(var(--l) - 9px); right: calc(var(--r) - 9px); }
+  #hint, #clock { bottom: calc(100dvh - var(--cy) - var(--win) * 0.445); }
+  #ticket { left: 12px; right: 12px; width: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 18px 16px 14px; }
+  #ticket .row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --pad: 20px; --t: 14px; --b: max(14px, env(safe-area-inset-bottom)); }
+  body { font-size: 15px; }
+  #route { font-size: 19px; }
+  #card { width: 24vw; }
+  #hint, #clock { bottom: 20px; }
+  #ticket { padding: 14px 18px 12px; width: 470px; max-height: calc(100dvh - 20px); bottom: 10px; overflow: auto; }
+  #ticket .lead { margin-bottom: 8px; font-size: 18px; }
+  #ticket .fine { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ticket { animation: none; }
+}
