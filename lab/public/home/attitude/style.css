@@ -1,0 +1,40 @@
+/* Three inks. Sky and earth belong to the world and trade places along the horizon; orange is whatever is bolted to the airplane. */
+:root { --sky: #a6dbf0; --earth: #561f0e; --orange: #ff7426; --side: 6.1vw; --foot: max(16px, 3.3vw); }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+
+/* Without scripts: the same poster, level, in a heavy system face. Its letters change ink on the horizon too. */
+html { background: linear-gradient(var(--sky) 50%, var(--earth) 50%); }
+#picture { display: none; }
+h1 { position: fixed; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; text-transform: uppercase; font: 900 9.4vw/1 Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+  color: transparent; background: linear-gradient(var(--earth) 50%, var(--sky) 50%); -webkit-background-clip: text; background-clip: text; }
+
+/* With scripts the canvas prints the name, and the heading stays for everybody who does not read with their eyes. */
+.live { background: var(--sky); }
+.live #picture { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.live #picture.held { cursor: grabbing; }
+.live h1, .said { position: absolute; inset: auto; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The padding is the margin of the picture too: main.js sets the name into the same column. */
+main { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; box-sizing: border-box; pointer-events: none; display: flex; align-items: flex-end;
+  padding: env(safe-area-inset-top) max(var(--side), calc(var(--foot) + env(safe-area-inset-right))) max(var(--foot), calc(12px + env(safe-area-inset-bottom))) max(var(--side), calc(var(--foot) + env(safe-area-inset-left))); }
+nav { position: relative; width: 100%; display: flex; justify-content: space-between; gap: 8px; }
+a { --h: clamp(46px, 6.7vh, 84px); position: relative; box-sizing: border-box; height: var(--h); width: calc(var(--h) * 3.5); display: flex; align-items: center; justify-content: center; pointer-events: auto;
+  background: var(--orange); color: var(--earth); text-decoration: none; text-transform: uppercase; font: 700 18px/1 Impact, Haettenschweiler, "Arial Narrow", sans-serif; letter-spacing: .04em; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; touch-action: manipulation; }
+a svg { display: block; fill: currentColor; }
+a:active { background: var(--earth); color: var(--orange); box-shadow: inset 0 0 0 4px var(--orange); }
+@media (hover: hover) { a:hover { background: var(--earth); color: var(--orange); box-shadow: inset 0 0 0 4px var(--orange); } }
+a:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; box-shadow: 0 0 0 4px var(--earth); }
+
+/* Upright: the links are the third line of the poster. */
+@media (max-aspect-ratio: 19/20) {
+  :root { --side: 0px; }
+  a { --h: clamp(56px, 7vh, 84px); width: auto; flex: 1; }
+  h1 { font-size: 13vw; word-spacing: 100vw; }
+}
+
+/* An iPhone paints the areas behind its bars in the colour of what is fixed at the edges. */
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) {
+  .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: var(--sky); }
+  .edge.foot { top: auto; bottom: 0; background: var(--earth); }
+}

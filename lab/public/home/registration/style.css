@@ -1,0 +1,23 @@
+:root { --paper: #f7f8f5; --yellow: #ffcc40; --coral: #ff627a; --blue: #2456b4; --side: 64px; --foot: 64px; --type: 20px; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--paper); }
+body { position: fixed; inset: 0; height: 100dvh; font: 800 var(--type)/1 Overpass, "Highway Gothic", "Arial Narrow", Arial, sans-serif; color: var(--blue); -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: none; cursor: grab; }
+canvas.held { cursor: grabbing; }
+.print canvas { display: block; }
+/* The picture prints the name. The heading stays for everybody who does not see the picture. */
+.print h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+nav { position: absolute; left: var(--side); right: var(--side); bottom: 0; height: var(--foot); padding-bottom: env(safe-area-inset-bottom); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+/* The finger gets more than the word: the padding reaches out, the word stays on the edge of the land. */
+a { pointer-events: auto; display: flex; align-items: center; height: 48px; padding: .15em 18px 0; margin: 0 -18px; color: var(--blue); text-decoration: underline 2px; text-underline-offset: .28em; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* Under the pointer the word comes out of register. */
+@media (hover: hover) { a:hover { text-shadow: -3px -2px 0 var(--yellow), 3px 2px 0 var(--coral); } }
+a:active { text-shadow: -3px -2px 0 var(--yellow), 3px 2px 0 var(--coral); }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
+/* Without scripts or without WebGL: the same sheet, printed by the browser. */
+html:not(.print) h1 { position: absolute; left: var(--side); right: var(--side); top: 13vh; font-size: min(13.2vw, 24vh); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; color: #241914; text-shadow: -.02em -.01em 0 var(--yellow), .02em .01em 0 var(--blue); white-space: nowrap; }
+html:not(.print) main::before { content: ""; position: absolute; left: calc(50% - 16vh); width: 32vh; height: 16vh; top: 40vh; border-radius: 16vh 16vh 0 0; background: #fa4e1f; }
+html:not(.print) main::after { content: ""; position: absolute; left: var(--side); right: var(--side); top: 56vh; bottom: var(--foot); background: linear-gradient(90deg, #0000 calc(50% - 4px), var(--paper) 0 calc(50% + 4px), #0000 0), linear-gradient(var(--yellow) 14%, var(--coral) 0 30%, var(--paper) 0 32%, var(--blue) 0 58%, var(--paper) 0 60%, var(--yellow) 0); }
+@media (max-aspect-ratio: 4/5) { html:not(.print) { --side: 20px; --foot: 80px; } html:not(.print) h1 { top: 8vh; font-size: 13.6vw; } html:not(.print) h1 span { display: block; } }
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) { .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: #f7f8f5; } .edge.foot { top: auto; bottom: 0; } }

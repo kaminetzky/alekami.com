@@ -1,0 +1,19 @@
+/* The canvas paints everything but the words on the links. Without JavaScript the page is a plain poster in the same inks. */
+html, body { margin: 0; height: 100%; background: #230d36; overflow: hidden; }
+body { position: fixed; inset: 0; height: 100dvh; font: 900 20px/1 "Archivo Black", "Arial Black", "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+h1 { margin: 0; padding: max(5vw, env(safe-area-inset-top)) 5vw 0; font-size: 11.4vw; line-height: .95; letter-spacing: -.03em; text-transform: uppercase; color: #fff0da; }
+.js h1 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+canvas { display: none; }
+.js canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+nav { position: absolute; display: flex; gap: var(--gap, 10px); left: max(5vw, env(safe-area-inset-left)); bottom: max(5vw, env(safe-area-inset-bottom)); }
+.js nav { left: var(--x); bottom: var(--y); }
+a { display: flex; align-items: center; height: var(--h, 52px); padding: 0 var(--pad, 18px); background: #fb7a3f; color: #230d36; text-decoration: none; text-transform: uppercase; touch-action: manipulation; -webkit-touch-callout: default; }
+.js a { background: none; font-size: 22px; }
+.js a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+a svg { display: block; height: var(--cap); fill: #230d36; }
+a:focus-visible { outline: 3px solid #230d36; outline-offset: 0; box-shadow: 0 0 0 7px #fff0da; background: #fff0da; }
+@media (hover: hover) { a:hover, .js a:hover { background: #fff0da; } }
+a:active, .js a:active { background: #fff0da; }
+/* Safari on the iPhone paints the areas behind its bars in the colour of these. */
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) { .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: #230d36; } .edge.foot { top: auto; bottom: 0; } }

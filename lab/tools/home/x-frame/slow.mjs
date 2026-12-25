@@ -1,0 +1,2 @@
+// A slow phone: when does the learning end, how late are the pictures.
+export default async page => { await page.shot("s0"); await page.waitFor("window.learned", 12000).catch(() => 0); console.log("learned", await page.eval("window.learned ? learned.ms+' ms, '+learned.steps+' steps' : 'no'"), "clock", await page.eval("pilot.clock+' '+pilot.mode")); console.log("fps in the opening", JSON.stringify(await page.fps(3))); await page.wait(6000); await page.shot("s1"); console.log(await page.eval("pilot.mode+' '+document.querySelector('canvas').width")); };

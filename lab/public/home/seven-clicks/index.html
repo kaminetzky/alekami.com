@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alex Kaminetzky</title>
+<meta name="description" content="Alex Kaminetzky on LinkedIn and GitHub.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16304a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1218'/%3E%3Cg fill='none' stroke-width='3' stroke-dasharray='3 2.4'%3E%3Cpath d='M6 28 15 5M26 28 17 5' stroke='%23fff3dc'/%3E%3Cpath d='M8 21h16' stroke='%23ffae2e'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&text=ABDEGHIKLMNTUXYZ&display=swap" media="print" onload="media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&text=ABDEGHIKLMNTUXYZ&display=swap"></noscript>
+<link rel="modulepreload" href="main.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="airport.js"><link rel="modulepreload" href="view.js"><link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="clouds.js"><link rel="modulepreload" href="lights.js"><link rel="modulepreload" href="planes.js"><link rel="modulepreload" href="sky.js">
+<style>
+/* The dusk is there before the first line of script runs, in the colours of the picture that follows. --h: the horizon. */
+html{--h:18%;height:100%;background:#0b131a linear-gradient(#142c46 calc(var(--h) - 18%),#1d3951 calc(var(--h) - 12.3%),#344861 calc(var(--h) - 8.3%),#655869 calc(var(--h) - 4.8%),#976661 calc(var(--h) - 2.8%),#c27549 calc(var(--h) - 1%),#dd833b var(--h),#663d3b var(--h),#39282e calc(var(--h) + 1.8%),#23202b calc(var(--h) + 3.8%),#141823 calc(var(--h) + 9%),#0c131b 42%,#0a1118 73%,#25202e 84%,#201f2f) no-repeat;background-size:100% 100%}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;font-family:Overpass,"Highway Gothic",Arial,"Helvetica Neue",Helvetica,sans-serif;font-weight:800;text-transform:uppercase;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;opacity:0;transition:opacity .25s}
+.drawn canvas{opacity:1}
+canvas.held{cursor:grabbing}
+h1{position:absolute;left:0;right:0;top:42%;margin:0;text-align:center;font-size:min(8.4vw,15vh);line-height:1;letter-spacing:.02em;color:#ffe9c9}
+.on h1{width:1px;height:1px;left:50%;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Two airfield signs in one frame, lit from inside. Black on yellow points the way. */
+nav{position:absolute;left:0;right:0;bottom:max(5.4vh,36px,calc(env(safe-area-inset-bottom) + 14px));display:flex;justify-content:center;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);pointer-events:none}
+nav div{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;background:#040607;box-shadow:0 0 42px 4px #ffb4000c;pointer-events:auto}
+a{display:flex;align-items:center;justify-content:center;width:8.12em;height:max(44px,2.52em);color:#0c0a05;background:#b08a2c;transition:background .35s;text-decoration:none;font-size:max(17.5px,min(1.02vw,1.85vh));letter-spacing:.055em;line-height:1;padding-top:.14em;box-sizing:border-box}
+/* without power they only have the light of the sky */
+.lit a,html:not(.on) a{background:#efb51e;box-shadow:inset 0 0 12px #c7860a73}
+a:hover,.lit a:hover{background:#ffd24a}
+a:active,.lit a:active{background:#fff0bd}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:1;position:relative}
+@media (max-aspect-ratio:82/100){html{--h:15.5%}h1{font-size:min(14.6vw,12vh);top:36%;word-spacing:100vw}nav{bottom:max(38px,calc(env(safe-area-inset-bottom) + 20px))}nav div{width:min(74vw,24em)}a{width:auto;height:max(47px,2.6em);font-size:max(18px,1.9vw)}}
+@media (max-height:480px){nav{bottom:max(16px,env(safe-area-inset-bottom))}}
+.edge{display:none}
+@supports (-webkit-touch-callout:none){.edge{display:block;position:fixed;left:0;right:0;top:0;height:6px;z-index:9;pointer-events:none;background:#16304a}.edge.foot{top:auto;bottom:0;background:#221f2e}}
+</style>
+<script>document.documentElement.className = "on"; onerror = () => { document.documentElement.className = ""; };</script>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<h1>Alex Kaminetzky</h1>
+<nav aria-label="Links"><div><a href="https://www.linkedin.com/in/kaminetzky/" rel="me noopener">LinkedIn</a><a href="https://github.com/kaminetzky" rel="me noopener">GitHub</a></div></nav>
+<div class="edge"></div><div class="edge foot"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

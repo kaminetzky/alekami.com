@@ -37,7 +37,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
+const ROOT = path.resolve(process.env.LOOK_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "../public"));      // LOOK_ROOT serves another folder
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const SLOTS = 4; // how many of these may run at once on this machine
 const sleep = ms => new Promise(r => setTimeout(r, ms));
