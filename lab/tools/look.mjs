@@ -87,7 +87,7 @@ async function takeSlot() {
   const local = path.join(path.dirname(fileURLToPath(import.meta.url)), "quiet.local.mjs");
   if (fs.existsSync(local)) {
     const q = await import(pathToFileURL(local).href);
-    if (q.night()) { if (!await q.turn(slug, Number(opt.wait || 1.6))) process.exit(75); quiet = q; return; }
+    if (q.night()) { if (!await q.turn(pathPart.split(/[/?]/).filter(Boolean).slice(0, 2).join("-").replace(/[^\w-]/g, "_") || slug, Number(opt.wait || 1.6))) process.exit(75); quiet = q; return; }
   }
   const t0 = Date.now(); let told = false;
   for (;;) {

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.resolve(HERE, "../../public"), HOME = path.join(PUBLIC, "home");
 const OPTIONS = JSON.parse(fs.readFileSync(path.join(HERE, "options.json"), "utf8"));
-const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const WORDS = ["", ..."One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty".split(" "), "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
 
 const from = process.argv[2];
 if (from) for (const o of OPTIONS) {
@@ -50,7 +50,7 @@ fs.writeFileSync(path.join(HOME, "index.html"), `<!doctype html>
   h1, h2, .n { font-weight: 800; font-stretch: 112%; letter-spacing: -.015em; line-height: 1.05; }
   header { padding: calc(env(safe-area-inset-top) + 34px) var(--pad) 10px; }
   h1 { font-size: clamp(2.3rem, 6vw, 4.6rem); }
-  header p { margin-top: .5rem; max-width: 34em; color: #c9c7c2; }
+  header p { margin-top: .5rem; max-width: 48em; text-wrap: balance; color: #c9c7c2; }
   .keys { display: none; }
   ol { list-style: none; padding: 0; }
   li a { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; color: inherit; text-decoration: none; padding: 34px 0 0; }
@@ -84,8 +84,14 @@ ${OPTIONS.map(item).join("\n")}
 </ol></main>
 <footer></footer>
 <script>
-  // A number key opens that option (0 is ten). Coming back lands where you left.
-  addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const a = document.querySelector("#n" + (e.key === "0" ? 10 : e.key) + " a"); if (/^[0-9]$/.test(e.key) && a) a.click(); });
+  // Number keys open that option: a second digit within half a second counts too (1 then 2 is twelve).
+  let typed = "", timer = 0;
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || !/^[0-9]$/.test(e.key)) return;
+    typed += e.key; clearTimeout(timer);
+    const go = () => { const a = document.querySelector("#n" + Number(typed) + " a"); typed = ""; if (a) a.click(); };
+    document.querySelector("#n" + Number(typed + "0") + " a") ? timer = setTimeout(go, 500) : go();
+  });
 </script>
 </body>
 </html>

@@ -1,4 +1,68 @@
 [
-  { "slug": "long-exposure", "name": "Long exposure", "line": "A drone learns to sign your name with a lamp.", "tone": "#0d2a50" },
-  { "slug": "undercast", "name": "Undercast", "line": "Your fleet, above the clouds at sunset.", "tone": "#c98198" }
+  {
+    "slug": "undercast",
+    "name": "Undercast",
+    "line": "You fly above the clouds at sunset. A fleet learns to fly inside them, rises, and writes your name.",
+    "tone": "#c98198"
+  },
+  {
+    "slug": "long-exposure",
+    "name": "Long exposure",
+    "line": "A drone learns to sign your name with a lamp over a lake, one long photograph.",
+    "tone": "#0d2a50"
+  },
+  {
+    "slug": "inversion",
+    "name": "Inversion",
+    "line": "Your name stands on the horizon as a mirage. The air learns to make it whole while the sun sets.",
+    "tone": "#ef6a4c"
+  },
+  {
+    "slug": "registration",
+    "name": "Registration",
+    "line": "A poster in three inks, flown by hand. In every turn the colors slip apart and come back.",
+    "tone": "#f7f7f5"
+  },
+  {
+    "slug": "downhill",
+    "name": "Downhill",
+    "line": "A glider flies down a landscape made of training error. The lower it gets, the better the name.",
+    "tone": "#7a3360"
+  },
+  {
+    "slug": "x-frame",
+    "name": "X frame",
+    "line": "The X in Alex is a drone, and its lamp is the only light on the page.",
+    "tone": "#230d33"
+  },
+  {
+    "slug": "attitude",
+    "name": "Attitude",
+    "line": "The page is the instrument. A student pilot learns to hold the horizon behind your name.",
+    "tone": "#a6dbf0"
+  },
+  {
+    "slug": "contrails",
+    "name": "Contrails",
+    "line": "Forty airplanes draw your name in the evening sky.",
+    "tone": "#2f5574"
+  },
+  {
+    "slug": "seven-clicks",
+    "name": "Seven clicks",
+    "line": "Your name as an airport at night. Seven clicks on the radio turn the runway lights on.",
+    "tone": "#0e1a26"
+  },
+  {
+    "slug": "flat-planes",
+    "name": "Flat planes",
+    "line": "Your name as a row of mesas in the desert. A whole day passes in five minutes.",
+    "tone": "#f79b54"
+  },
+  {
+    "slug": "softmax",
+    "name": "Softmax",
+    "line": "A tiny language model learns to spell you. Every letter is as tall as the model is sure.",
+    "tone": "#ff4c9a"
+  }
 ]
