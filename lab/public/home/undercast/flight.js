@@ -13,9 +13,9 @@ export function axes({ psi, theta, phi }, r, u, f) {
   u[0] = u0 * cp + c * sp; u[1] = u1 * cp - s * sp; u[2] = u2 * cp;
 }
 
-export function createFlight(course, height) {
+export function createFlight(course, height, start = [0, 0]) {
   const F = {
-    x: 0, y: 0, z: height, home: height, psi: course * RAD, theta: 0, phi: 0, p: 0, q: 0, v: CRUISE, n: 1, gamma: 0, rate: 0, t: 0,
+    x: start[0], y: start[1], start, z: height, home: height, psi: course * RAD, theta: 0, phi: 0, p: 0, q: 0, v: CRUISE, n: 1, gamma: 0, rate: 0, t: 0,
     hands: 0,                       // 1 while somebody flies, easing back to 0
     right: [1, 0, 0], up: [0, 0, 1], fw: [0, 1, 0],
   };
@@ -27,7 +27,8 @@ export function createFlight(course, height) {
   F.move = (x, y) => { pull.x = clamp(x, -1, 1); pull.y = clamp(y, -1, 1); };
   F.release = () => { pull.on = false; };
   F.keys = (x, y) => { keys.x = x; keys.y = y; };
-  F.steer = to => { course = to; };                  // the autopilot's new course: it turns there in its own time
+  // A window of another shape looks another way: everything turns at once, nobody has to fly there. Returns by how much.
+  F.turn = to => { const d = (to - course) * RAD; course = to; F.psi += d; axes(F, F.right, F.up, F.fw); return d; };
   F.busy = () => pull.on || keys.x || keys.y || idle < 0.5;
 
   F.step = dt => {

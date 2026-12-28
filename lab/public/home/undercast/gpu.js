@@ -9,6 +9,9 @@ export function createGPU(canvas) {
   const F = { rgba16f: [gl.RGBA16F, gl.RGBA, gl.FLOAT], rgba8: [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE] };
   const programs = {}, buffers = new Map(), side = gl.getExtension("KHR_parallel_shader_compile"), empty = gl.createVertexArray();
   let ids = 0;
+  { // some drivers promise half floats and then cannot draw into them
+    const t = tex({ w: 4, h: 4, format: "rgba16f" }); target([t]); const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; drop(t); if (!ok && !gl.isContextLost()) return null;
+  }
 
   function program(name, fs, vs) {
     const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); return s; });

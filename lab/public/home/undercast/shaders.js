@@ -55,20 +55,22 @@ float dome(vec2 p, int s){
   }
   return log(k + 1.0) / 7.0;
 }
+float cap(float h){ return h < 58.0 ? h : 58.0 + 40.0 * (1.0 - exp((58.0 - h) / 40.0)); }             // tops stay well below us, who fly at 175 m: closer ones are a blur
 float fade(float wave){ return smoothstep(2.6, 6.0, wave / uTexel); }
 void main(){
   vec2 p = uOrg + (gl_FragCoord.xy - 0.5) * uTexel;
   vec2 q = vec2(dot(p, uWind), dot(p, vec2(-uWind.y, uWind.x)) * 0.66);     // longer across the wind than along it
-  float swell = gn(q / 7900.0, 1) * 34.0 + gn(q / 3300.0, 2) * 34.0;
-  float calm = smoothstep(-0.45, 0.45, gn(q / 3700.0 + 7.3, 3) + 0.4 * gn(q / 1300.0, 4));
+  float swell = gn(q / 7900.0, 1) * 26.0 + gn(q / 3300.0, 2) * 26.0;
+  float bank = smoothstep(-0.22, 0.42, 0.75 * gn(q / 3700.0 + 7.3, 3) + 0.75 * gn(q / 1500.0, 4));   // banks of billows, and silk between them
   vec2 w = vec2(gn(q / 1250.0, 5), gn(q / 1250.0, 6)) * 260.0 + vec2(gn(q / 420.0, 7), gn(q / 420.0, 8)) * 70.0;
   float a0 = dome((q + w) / 1750.0, 15), a = dome((q + w) / 860.0, 9), b = dome((q + w * 0.8) / 400.0, 10);
   float c = dome((q + w * 0.55) / 185.0, 11), d = dome((q + w * 0.4) / 88.0, 12), e = dome((q + w * 0.3) / 40.0, 13);
   float big = smoothstep(0.62, 0.95, a) * smoothstep(0.15, 0.6, gn(q / 2600.0, 14));                    // now and then a tall one
-  float lum = 0.18 + 0.82 * calm;
-  float wide = swell + (a0 - 0.5) * 90.0 * uForm.x + lum * (a - 0.5) * 46.0 * uForm.x + big * 50.0 * uForm.w;
+  float lum = 0.30 + 0.70 * bank;
+  float wide = swell + (bank - 0.6) * 46.0 + (a0 - 0.5) * 90.0 * uForm.x * (0.6 + 0.4 * bank) + lum * (a - 0.5) * 46.0 * uForm.x + big * bank * 50.0 * uForm.w;
   float h = wide + lum * ((b - 0.45) * 52.0 * (0.4 + 0.8 * a) * uForm.y * fade(400.0)
     + ((c - 0.45) * 28.0 * fade(185.0) + (d - 0.45) * 15.0 * fade(88.0) + (e - 0.45) * 7.0 * fade(40.0)) * (0.35 + 0.8 * b) * uForm.z);
+  h = cap(h); wide = cap(wide);
   o = vec4(h, h, wide, 0.22 + 0.78 * lum * (0.35 + 0.75 * b));
 }`;
 // Where the sunlight ends: each pass looks twice as far towards the Sun as the one before.
@@ -155,13 +157,15 @@ void main(){ vec2 p = gl_PointCoord * 2.0 - 1.0; float r = dot(p, p); o = vec4(v
 
 // ---- light through the cloud
 export const CLOUD = CAMERA + SKY + FIELD + `
-uniform vec2 uRes, uJit; uniform float uFrame, uSteps; uniform vec3 uKey, uSun1, uSun2, uSun3, uAmb0, uAmb1, uAmb2; uniform vec4 uAir; uniform vec2 uOpen; uniform float uFine, uKeen; uniform sampler2D uGlow; uniform mat3 uBoard; uniform vec3 uFrom, uLamp, uMilk; uniform vec4 uPlane; uniform float uReach; uniform vec3 uDusk, uFarK;
+uniform vec2 uRes, uJit; uniform float uFrame, uSteps; uniform vec3 uKey, uSun1, uSun2, uSun3, uAmb0, uAmb1, uAmb2; uniform vec4 uAir; uniform vec2 uOpen; uniform float uFine, uKeen; uniform sampler2D uGlow; uniform mat3 uBoard; uniform vec3 uFrom, uLamp, uMilk; uniform vec4 uPlane; uniform float uReach; uniform vec4 uPool; uniform vec3 uDusk, uFarK;
 layout(location=0) out vec4 o; layout(location=1) out vec4 oD;
 // what one pixel covers at distance t, seen from a height of z: little across, a lot in depth; this is the middle of the two, in metres
 float foot(float t, float z){ return t * sqrt(t / max(z, 70.0)) * uFine; }
 float which(float ft){ return clamp(log(ft * uKeen + 1.0) * 0.91, 0.0, 3.999); }                 // the map with that much detail
 
 vec4 smoothDeck(vec2 p, float l){ coarse = int(l); vec4 a = deck(p); coarse++; return mix(a, deck(p), fract(l)); }
+float form(vec4 m, float k){ return mix(m.r, m.b, k); }                                       // the height, more and more of the wide forms alone
+const vec3 DEEP = vec3(1.9, 0.48, 0.13);                         // the most light that many lamps can give to one place: amber, never yellow
 float hg(float c, float g){ float k = 1.0 + g * g - 2.0 * g * c; return (1.0 - g * g) / (k * sqrt(k)); } // 1 is even in all directions
 void main(){
   vec2 px = gl_FragCoord.xy; vec3 d = ray((px + uJit) / uRes);
@@ -201,21 +205,22 @@ void main(){
     for (int k = 0; k < 4; k++){
       float s = lt + ls * (0.55 + 0.25 * fract(n + float(k) * 0.618)); lt += ls;
       vec3 q = p + uKey * s; float zq = z + uKey.z * s; vec4 mq = deck(q.xy);
-      od += dens(q, zq, mq, lod + float(k) * 0.6, uPuff.z) * ls;
+      od += dens(q, zq, mq, lod + float(k), uPuff.z * (1.0 + float(k))) * ls;         // wider steps see softer cloud, or their edges would show as grain
       ls *= 2.3;
     }
-    sun = smoothstep(-15.0, 13.0, z + uKey.z * lt - deck(p.xy + uKey.xy * lt).g);
+    sun = smoothstep(-34.0, 20.0, z + uKey.z * lt - deck(p.xy + uKey.xy * lt).g);
     od = od * uTune.y; float far = -log(sun + 0.0025) * 0.8;
     vec3 k = vec3(exp(-od - far), exp(-od * 0.36 - far * 0.75), exp(-od * 0.12 - far * 0.6));
     float rim = 1.0 - 0.72 * exp(-sig * 14.0 - od * 1.1);                          // thin edges scatter light on instead of back
     vec3 S = (uSun1 * ph.x * k.x + uSun2 * ph.y * k.y + uSun3 * ph.z * k.z) * rim * mix(uDusk.z, 1.0, smoothstep(uDusk.x, uDusk.y, t));
     // light from the sky: blue in the valleys, violet on the tops, rose on the slopes that see the glow round the Sun
     float open = smoothstep(uOpen.x, uOpen.y, z - m.b), deep = exp(-max(0.0, m.r - z) * 0.03);
-    float side = clamp(0.5 + (m.r - deck(p.xy + kh * 70.0).r) * 0.016, 0.0, 1.0);
-    S += mix(uAmb0, mix(uAmb1, uAmb2, side), open) * (0.4 + 0.6 * deep);
+    float side = clamp(0.5 + (m.r - deck(p.xy + kh * 55.0).r) * 0.022, 0.0, 1.0);
+    S += mix(uAmb0, mix(uAmb1, uAmb2, side), open) * ((0.4 + 0.6 * deep) * (0.74 + 0.52 * side));
     S = mix(S, uMilk * (0.72 + 0.5 * d.z) * exp(-max(0.0, here.r - uZc) * 0.006), within * exp(-t / 260.0));
     vec3 fp = (p - uFrom) * uBoard;                                                 // where in the frame of the lamps
-    if (abs(fp.z) < 150.0) S += uLamp * textureLod(uGlow, fp.xy * uPlane.xy + uPlane.zw, 0.0).rgb * exp(-fp.z * fp.z / (2.0 * uReach * uReach));
+    if (abs(fp.z) < 150.0) S += DEEP * (1.0 - exp(-uLamp / DEEP * textureLod(uGlow, fp.xy * uPlane.xy + uPlane.zw, 0.0).rgb * exp(-fp.z * fp.z / (2.0 * uReach * uReach))));
+    S += uPool.rgb * ((1.0 - k.y) * (0.35 + 0.65 * open) * deep * exp(-fp.z * fp.z / 130000.0) * smoothstep(uPool.w + 190.0, uPool.w - 190.0, abs(fp.x)));   // the name shines on the cloud below
     float a = 1.0 - exp(-sig * ds);
     L += T * a * S; wD += T * a * t; wS += T * a; T *= 1.0 - a; t += ds;
   }
@@ -226,9 +231,11 @@ void main(){
     for (int i = 0; i < 30; i++){ z = uZc + d.z * t + t * t / (2.0 * RB); l = which(foot(t, z)); m = smoothDeck(d.xy * t, l); over = z - m.r * mix(1.0, 0.05, smoothstep(5500.0, 10500.0, t)); if (over < 0.5) break; t = min(t + over / max(mix(0.07, 0.006, smoothstep(5500.0, 10500.0, t)) - d.z - t / RB, 0.0025), 64000.0); }
     if (over < 7.0){
     vec2 p = d.xy * t; float e = 6.0 * pow(3.0, l) * 0.8;
-    vec3 nn = normalize(vec3(m.r - smoothDeck(p + vec2(e, 0.0), l).r, m.r - smoothDeck(p + vec2(0.0, e), l).r, e));
-    float mu = max(0.0, dot(nn, uKey) + 0.02), mv = max(0.02, -dot(nn, d)), dim = smoothstep(7000.0, 15000.0, t) * 0.85, lit = mix(smoothstep(-26.0, 10.0, m.r - m.g) * mu / (mu + mv * 0.5 + 0.02), 0.6, dim); // and the farther, the less contrast
-    vec3 S = (uSun1 * ph.x * uFarK.x + uSun2 * ph.y * uFarK.y + uSun3 * uFarK.z) * lit + mix(uAmb0, mix(uAmb1, uAmb2, 0.5 + 0.5 * dot(nn.xy, kh) * 6.0), max(dim, smoothstep(uOpen.x, uOpen.y, m.r - m.b))) * 0.9;
+    float w = 0.65 * smoothstep(2500.0, 6500.0, t), r0 = form(m, w);
+    vec3 nn = normalize(vec3(r0 - form(smoothDeck(p + vec2(e, 0.0), l), w), r0 - form(smoothDeck(p + vec2(0.0, e), l), w), e));
+    float mu = max(0.0, dot(nn, uKey) + 0.02), mv = max(0.02, -dot(nn, d)), dim = smoothstep(4500.0, 12000.0, t) * 0.88, lit = mix(smoothstep(mix(-26.0, -64.0, smoothstep(2500.0, 9000.0, t)), 10.0, m.r - m.g) * mu / (mu + mv * 0.5 + 0.02), 0.6, dim); // and the farther, the less contrast
+    float glow = clamp(0.5 + 5.0 * dot(nn.xy, kh), 0.0, 1.0);                          // slopes that see the glow are lighter, so that nothing is flat in the shade
+    vec3 S = (uSun1 * ph.x * uFarK.x + uSun2 * ph.y * uFarK.y + uSun3 * uFarK.z) * lit + mix(uAmb0, mix(uAmb1, uAmb2, glow), max(dim, smoothstep(uOpen.x, uOpen.y, m.r - m.b))) * (0.62 + 0.56 * glow);
     float hit = T * (1.0 - smoothstep(1.0, 7.0, over)); L += hit * S; wD += hit * t; wS += hit; T -= hit; }
   }
   if (wS < 0.002) return;
@@ -247,14 +254,16 @@ void main(){
 // changes in steps from one of the coarse pixels to the next: steps would show as little squares along dark edges.
 export const RESOLVE = CAMERA + `
 uniform sampler2D uCur, uCurD, uHist; uniform vec2 uLow, uFull, uJit; uniform vec3 uMove; uniform mat3 uCamP; uniform vec4 uProjP; uniform float uReset, uKeep;
-layout(location=0) out vec4 o; layout(location=1) out vec4 oD;
+out vec4 o;
 // the last picture, read with a sharp cubic filter: a plain one would blur a little more with every frame
 vec4 before(vec2 uv){
   vec2 p = uv * uFull - 0.5, f = fract(p); p -= f;
   vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f);
   vec2 w = w1 + w2, a = (p - 0.5) / uFull, b = (p + 0.5 + w2 / w) / uFull, c = (p + 2.5) / uFull;
-  vec4 r = texture(uHist, vec2(b.x, a.y)) * w.x * w0.y + texture(uHist, vec2(a.x, b.y)) * w0.x * w.y + texture(uHist, b) * w.x * w.y + texture(uHist, vec2(c.x, b.y)) * w3.x * w.y + texture(uHist, vec2(b.x, c.y)) * w.x * w3.y;
-  return r / (w.x * w0.y + w0.x * w.y + w.x * w.y + w3.x * w.y + w.x * w3.y);
+  vec4 t0 = texture(uHist, vec2(b.x, a.y)), t1 = texture(uHist, vec2(a.x, b.y)), t2 = texture(uHist, b), t3 = texture(uHist, vec2(c.x, b.y)), t4 = texture(uHist, vec2(b.x, c.y));
+  vec4 r = t0 * w.x * w0.y + t1 * w0.x * w.y + t2 * w.x * w.y + t3 * w3.x * w.y + t4 * w.x * w3.y;
+  // never darker or lighter than what it is made of: a sharp filter draws thin dark lines along bright edges, and the past would keep them
+  return clamp(r / (w.x * w0.y + w0.x * w.y + w.x * w.y + w3.x * w.y + w.x * w3.y), min(min(min(t0, t1), min(t2, t3)), t4), max(max(max(t0, t1), max(t2, t3)), t4));
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / uFull, lp = uv * uLow - uJit; vec2 c = floor(lp);
@@ -266,7 +275,6 @@ void main(){
   }
   s /= ws; m /= wm; vec4 sd = sqrt(max(v / wm - m * m, 0.0)); float far = pow(wm / inv, 0.25);
   vec3 P = ray(uv) * far * 1000.0 + uMove, cp = P * uCamP; vec2 pu = (cp.xy / cp.z - uProjP.zw) / uProjP.xy;
-  oD = vec4(far, 0.0, 0.0, 1.0);
   if (uReset < 0.5 && cp.z > 0.0 && pu.x > 0.0 && pu.y > 0.0 && pu.x < 1.0 && pu.y < 1.0){
     // far away nothing moves, but thin hills are hit by one ray and missed by the next: there the past counts for more
     float still = smoothstep(3.0, 9.0, far); vec4 box = sd * mix(1.5, 5.0, still) + 0.004;
@@ -281,7 +289,7 @@ void main(){ o = texture(uIn, gl_FragCoord.xy / uRes); }`;
 
 // ---- sky, stars, Sun, clouds, film
 export const PICTURE = CAMERA + SKY + HASH + `
-uniform sampler2D uCloud, uCloudD; uniform sampler2DArray uPeaks; uniform vec4 uPk[12]; uniform vec2 uRes; uniform float uPix, uDisc; uniform vec3 uSunC;
+uniform sampler2D uCloud; uniform sampler2DArray uPeaks; uniform vec4 uPk[12]; uniform vec2 uRes; uniform float uPix, uDisc; uniform vec3 uSunC;
 out vec4 o;
 vec4 smoothly(vec2 uv){
   vec2 sz = vec2(textureSize(uCloud, 0)), p = uv * sz - 0.5, f = fract(p); p -= f;
@@ -300,7 +308,7 @@ void main(){
     vec4 a = uPk[i * 2], b = uPk[i * 2 + 1]; float along = dot(d.xy, a.xy); if (along < 0.2) continue;
     vec2 q = vec2((d.x * a.y - d.y * a.x) / along * a.z, d.z / along * a.w + b.x); if (abs(q.x) > 1.0 || q.y > 1.0 || q.y < -0.2) continue;
     vec4 m = textureLod(uPeaks, vec3(q.x * 0.5 + 0.5, max(q.y, 0.01), b.y), log2(max(1.0, uPix * a.z * 256.0)));
-    m *= smoothstep(-0.02, 0.10, q.y); c = c * (1.0 - m.a) + mix(m.rgb, sky(normalize(vec3(d.xy, 0.012))) * m.a, 1.0 - (1.0 - b.z) * (1.0 - 0.85 * exp(-max(q.y, 0.0) * 5.0)));
+    m *= smoothstep(-0.02, 0.03, q.y); c = c * (1.0 - m.a) + mix(m.rgb, sky(normalize(vec3(d.xy, 0.012))) * m.a, 1.0 - (1.0 - b.z) * (1.0 - 0.62 * exp(-max(q.y, 0.0) * 4.5)) * (1.0 - 0.8 * exp(-max(q.y, 0.0) * 22.0)));
   }
   vec4 k = smoothly(uv);
   c = c * k.a + k.rgb;
@@ -310,14 +318,17 @@ void main(){
 // ---- lamps: a small hard light with a fine halo; in the cloud it loses the light and keeps a wide glow
 export const LAMP_V = CAMERA + FIELD + `
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aC;
-uniform mat3 uBoard; uniform vec3 uFrom; uniform vec4 uSize;
+uniform mat3 uBoard; uniform vec3 uFrom; uniform vec4 uSize; uniform float uLow;
 out vec4 vC; out vec4 vS;
 void main(){
   vec3 P = uFrom + uBoard * aP.xyz, c = P * uCam; float len = length(P), od = 0.0; vec3 d = P / len;
+  // Who has left the cloud never goes back into it: with the nose down in a steep turn the name stands before the cloud, so near to us
+  // that it is still over the tops. In the picture that is the same place.
+  if (uLow < 0.0 && d.z < 0.0) len = mix(len, min(len, max(uZc - 112.0, 9.0) / -d.z), smoothstep(0.75 * uLow, 0.5 * uLow, aP.y) * smoothstep(100.0, 130.0, uZc));
   float back = min(len, 900.0), f0 = 0.0, us = 0.0;
   for (int i = 1; i <= 10; i++){ float f1 = float(i) / 10.0; f1 *= f1; float s = len - back * 0.5 * (f0 + f1); vec4 m = deck(d.xy * s);
     od += smoothstep(-8.0, 16.0, m.r + m.a * uPuff.x * 0.3 - (uZc + d.z * s + s * s / (2.0 * RB))) * back * (f1 - f0); f0 = f1; }
-  if (uZc < 180.0) for (int i = 0; i < 5; i++){ float s = 12.0 + float(i * i) * 22.0; vec4 m = deck(d.xy * s); us += smoothstep(-8.0, 16.0, m.r + m.a * uPuff.x * 0.3 - uZc - d.z * s) * (12.0 + float(i) * 44.0); }
+  if (uZc < 180.0) for (int i = 0; i < 5; i++){ float s = min(12.0 + float(i * i) * 22.0, len); vec4 m = deck(d.xy * s); us += smoothstep(-8.0, 16.0, m.r + m.a * uPuff.x * 0.3 - uZc - d.z * s) * (12.0 + float(i) * 44.0); }
   od *= uSize.w; us *= uSize.w * 0.5; float wide = uSize.y * (1.0 + 17.0 * (1.0 - exp(-us * 0.6)));
   gl_Position = c.z > 1.0 ? vec4((c.xy / c.z - uProj.zw) / uProj.xy * 2.0 - 1.0, 0.0, 1.0) : vec4(3.0, 3.0, 0.0, 1.0);
   gl_PointSize = min(6.0 * wide, 250.0);
@@ -336,9 +347,9 @@ void main(){
   c = 1.0 - exp(-c * uGrade.x);
   // night falls from below: the foot of the picture is darker, so that the words there can always be read
   float k = clamp((gl_FragCoord.y - uFootY.x) / (uFootY.y - uFootY.x), 0.0, 1.0); k *= k * (3.0 - 2.0 * k);
-  // bright sky, which is down there in a turn, would become brown: it takes the violet of the shadows instead
+  // A filter would turn sunlit cloud into brown. The Sun has left there already: what is light becomes lilac, what is dark stays blue.
   const vec3 EYE = vec3(0.2126, 0.7152, 0.0722);
-  c = mix(c, mix(c * uFoot, dot(c, EYE) * vec3(0.50, 0.24, 0.45), smoothstep(0.15, 0.85, (c.r - c.b) / (c.r + 0.02))), k);
+  float light = dot(c, EYE); c = mix(c, light * 0.63 / (1.0 + 3.4 * light) * mix(c / (light + 1e-4), uFoot, 0.85 * smoothstep(0.03, 0.22, light)), k);
   float Y = dot(c, EYE), most = 0.145 / max(k * k, 1e-3); c /= sqrt(sqrt(1.0 + pow(Y / most, 4.0)));   // and never brighter than 4.5 to 1 allows
   c = mix(12.92 * c, 1.055 * pow(max(c, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   vec2 n = h2(gl_FragCoord.xy, int(uFrame)); c += (n.x + n.y - 1.0) / 255.0 * uGrade.y;

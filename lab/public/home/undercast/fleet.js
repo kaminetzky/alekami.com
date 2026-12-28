@@ -3,7 +3,7 @@
 import { DT, G, SPIN, LIFT, think } from "./brain.js";
 
 export const RATE = 1.4;                 // the drones' clock runs a little faster than ours: small things move quicker
-const TINT = [[1, .87, .66, 1], [.62, .02, .02, 1.25], [.02, .6, .2, 1.25]], out = [0, 0]; // lamp colours and sizes: warm white, red, green
+const TINT = [[1, .56, .33, 1], [.9, .03, .03, 1.25], [.03, .85, .28, 1.25]], out = [0, 0]; // lamp colours and sizes: warm white, red, green
 const glide = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (20 + u * (-45 + u * (36 - 10 * u)))); // quick away, soft arrival
 const speed = u => (u <= 0 || u >= 1 ? 0 : 60 * u * u * (1 - u) ** 3);
 const hash = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
@@ -23,7 +23,7 @@ export function createFleet(count, rnd = Math.random) {
     word.pts.forEach((p, i) => { letters[p[2]].push(i); nx[i] = p[0] * unit; ny[i] = p[1] * unit; home[i] = p[2]; });
     patch = letters.map(l => l.reduce((s, i) => s + nx[i], 0) / l.length);
     // the top of a letter is written first, by those who leave first, and from the outside in
-    for (const l of letters) l.sort((i, j) => ny[j] - ny[i] || Math.abs(nx[j] - patch[home[j]]) - Math.abs(nx[i] - patch[home[i]])).forEach((i, n) => { late[i] = n / l.length; pupil[i] = n % Math.ceil(l.length / 9) === 0; want[i] = pupil[i] || .035; if (!f.good) park(i); });
+    for (const l of letters) l.sort((i, j) => ny[j] - ny[i] || Math.abs(nx[j] - patch[home[j]]) - Math.abs(nx[i] - patch[home[i]])).forEach((i, n) => { late[i] = n / l.length; pupil[i] = n % Math.ceil(l.length / 5) === 0; want[i] = pupil[i] || .035; if (!f.good) park(i); });
   };
   const put = (i, X, Y) => { x[i] = px[i] = rx[i] = X; y[i] = py[i] = ry[i] = Y; vx[i] = vy[i] = w[i] = 0; };
   const park = i => { put(i, patch[home[i]] + (pupil[i] ? (rnd() - .5) * 1.7 : (i % 3 - 1) * .2), floor + (pupil[i] ? rnd() * 1.2 - .5 : -.9)); a[i] = (rnd() - .5) * .5; };
@@ -63,9 +63,9 @@ export function createFleet(count, rnd = Math.random) {
         const u = (t - t0[i]) / dur[i], q = u * 1.3 - .2, dx = bx[i] - ax[i], dy = by[i] - ay[i];
         rx[i] = ax[i] + dx * glide(q); ry[i] = ay[i] + dy * glide(u); ux = dx * speed(q) * 1.3 / dur[i]; uy = dy * speed(u) / dur[i];
       } else if (pupil[i]) {
-        // lessons: a place just over the tops that jumps somewhere else every second or so
+        // lessons: a place over the tops that jumps somewhere else every second or so, high enough to be seen against the sky
         const n = Math.floor(t * (.9 + .5 * own[i]) + own[i] * 9), r = hash(i * 57 + n * 91);
-        rx[i] = patch[home[i]] + (hash(i * 31 + n * 17) - .5) * 2.4; ry[i] = floor + .2 + r * r * r * 5.5;
+        rx[i] = patch[home[i]] + (hash(i * 31 + n * 17) - .5) * 2.4; ry[i] = floor + 1 + r * 7;
       } else continue;
       if (g) think(g, rx[i] - x[i], ry[i] - y[i], vx[i] - ux, vy[i] - uy, a[i], w[i], out); else out[0] = out[1] = .4;
       // the wind goes through the formation in long waves; a little of it belongs to each drone alone
@@ -73,7 +73,7 @@ export function createFleet(count, rnd = Math.random) {
       vx[i] = (vx[i] + (windx - sx - lift * Math.sin(a[i])) * DT) * .995; vy[i] = (vy[i] + (windy - sy + lift * Math.cos(a[i]) - G) * DT) * .995;
       w[i] = (w[i] + (out[1] - out[0]) * SPIN * DT) * .96; a[i] += w[i] * DT; x[i] += vx[i] * DT; y[i] += vy[i] * DT;
       // who falls out of the lesson starts it again; who tumbles later comes up from the cloud once more
-      if (!f.good) { if (y[i] < floor - 2 || y[i] > floor + 7 || Math.abs(x[i] - patch[home[i]]) > 3.5) { park(i); lit[i] = 0; } }
+      if (!f.good) { if (y[i] < floor - 2 || y[i] > floor + 9 || Math.abs(x[i] - patch[home[i]]) > 3.5) { park(i); lit[i] = 2.6; } }                           // down again, with a flash in the cloud
       else if (Math.abs(a[i]) > 2.4) { const X = bx[i], Y = by[i]; park(i); lit[i] = 0; send(i, X, Y, .4); }
     }
   }
@@ -84,14 +84,14 @@ export function createFleet(count, rnd = Math.random) {
   };
   // Eight numbers for each lamp that is lit: where in the frame (S: metres for one of the drones'), how bright; colour, size.
   f.write = S => {
-    const b = f.buffer; let o = 0;
+    const b = f.buffer; let o = 0, up = 0;
     for (let i = 0; i < count; i++) {
       if (lit[i] < .01) continue;
       const c = TINT[f.t > t0[i] + dur[i] * .7 ? tint[i] : 0];
       b[o] = (px[i] + (x[i] - px[i]) * mix) * S; b[o + 1] = (py[i] + (y[i] - py[i]) * mix) * S; b[o + 2] = 0; b[o + 3] = lit[i] * (lit[i] < .1 ? .5 + .5 * Math.sin(f.t * 2.3 + home[i] * 2.4) * Math.sin(f.t * 1.3 - home[i]) : .94 + .06 * Math.sin(f.t * 3 + own[i] * 40));
-      b[o + 4] = c[0]; b[o + 5] = c[1]; b[o + 6] = c[2]; b[o + 7] = c[3] * (1 + .4 * young); o += 8;
+      b[o + 4] = c[0]; b[o + 5] = c[1]; b[o + 6] = c[2]; b[o + 7] = c[3] * (1 + .4 * young); o += 8; up += lit[i] * Math.max(0, Math.min(1, 1.2 - y[i] / floor));
     }
-    return o / 8;
+    f.high = up / count; return o / 8;                 // high: how much of the light has risen, 0 to 1
   };
   // For tests: how far from their places the drones are, on average and at worst; how many are farther away than d.
   const off = i => Math.hypot(x[i] - bx[i], y[i] - by[i]);
