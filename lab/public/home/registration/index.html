@@ -8,10 +8,15 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f7f8f5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23f7f8f5' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23fa4e1f' d='M10 36a22 22 0 0 1 44 0z'/%3E%3Cpath fill='%23ffcc40' d='M0 36h64v28H0z'/%3E%3Cpath fill='%232456b4' d='M0 48h29l-5 16H0z'/%3E%3Cpath fill='%23ff627a' d='M35 48h29v16H40z'/%3E%3Cpath fill='%23f7f8f5' d='M31 36h2l5 28H26z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&display=swap">
+<script>
+// The picture prints the name. If a file never arrives or nothing is on the paper after four seconds, the browser sets the sheet itself.
+{ const R = document.documentElement, plain = () => { if (!R.dataset.inked) R.className = ""; };
+  R.className = "print"; setTimeout(plain, 4000); addEventListener("error", e => { if (e.target.tagName !== "LINK") plain(); }, true); }
+</script>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.className = "print"</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&display=swap"></noscript>
 </head>
 <body>
 <canvas id="sheet" aria-hidden="true"></canvas>

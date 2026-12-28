@@ -14,10 +14,11 @@ a { pointer-events: auto; display: flex; align-items: center; height: 48px; padd
 @media (hover: hover) { a:hover { text-shadow: -3px -2px 0 var(--yellow), 3px 2px 0 var(--coral); } }
 a:active { text-shadow: -3px -2px 0 var(--yellow), 3px 2px 0 var(--coral); }
 a:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
-/* Without scripts or without WebGL: the same sheet, printed by the browser. */
-html:not(.print) h1 { position: absolute; left: var(--side); right: var(--side); top: 13vh; font-size: min(13.2vw, 24vh); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; color: #241914; text-shadow: -.02em -.01em 0 var(--yellow), .02em .01em 0 var(--blue); white-space: nowrap; }
+/* Without scripts or without WebGL: the same sheet, printed by the browser. One line of the name is about nine letters' heights long. */
+html:not(.print) { --side: max(24px, min(4.45vw, 64px), env(safe-area-inset-left), env(safe-area-inset-right)); }
+html:not(.print) h1 { position: absolute; left: var(--side); right: var(--side); top: 26vh; transform: translateY(-50%); font-size: min((100vw - 2 * var(--side)) / 9.3, 24vh); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; color: #241914; text-shadow: -.018em -.008em 0 var(--yellow), .018em .01em 0 var(--blue); white-space: nowrap; text-align: center; }
 html:not(.print) main::before { content: ""; position: absolute; left: calc(50% - 16vh); width: 32vh; height: 16vh; top: 40vh; border-radius: 16vh 16vh 0 0; background: #fa4e1f; }
-html:not(.print) main::after { content: ""; position: absolute; left: var(--side); right: var(--side); top: 56vh; bottom: var(--foot); background: linear-gradient(90deg, #0000 calc(50% - 4px), var(--paper) 0 calc(50% + 4px), #0000 0), linear-gradient(var(--yellow) 14%, var(--coral) 0 30%, var(--paper) 0 32%, var(--blue) 0 58%, var(--paper) 0 60%, var(--yellow) 0); }
-@media (max-aspect-ratio: 4/5) { html:not(.print) { --side: 20px; --foot: 80px; } html:not(.print) h1 { top: 8vh; font-size: 13.6vw; } html:not(.print) h1 span { display: block; } }
+html:not(.print) main::after { content: ""; position: absolute; left: var(--side); right: var(--side); top: 56vh; bottom: var(--foot); background: #f7c63e url(sheet.svg) 0 0 / 100% 100%; }
+@media (max-aspect-ratio: 16/25) { html:not(.print) { --side: 20px; --foot: 80px; } html:not(.print) h1 { top: 22vh; font-size: min((100vw - 2 * var(--side)) / 2.7, 18vh); line-height: .8; } html:not(.print) h1 span { display: block; font-size: .4em; line-height: 1; margin-top: .1em; } html:not(.print) main::before { left: calc(50% - 12vh); width: 24vh; height: 12vh; top: 44vh; } }
 .edge { display: none; }
 @supports (-webkit-touch-callout: none) { .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: #f7f8f5; } .edge.foot { top: auto; bottom: 0; } }

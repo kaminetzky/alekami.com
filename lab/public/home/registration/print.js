@@ -33,45 +33,58 @@ const PRINT = (function () {
     precision highp float; precision highp int; precision highp sampler2D;
     uniform sampler2D bars, crops;
     uniform vec2 win, mid; uniform vec4 frame;                         // pixels; mid: where the road meets the horizon
+    // trim: here the sheet is masked, whatever a plate does, because below it stand the links
     uniform vec3 ray[3], rayX[3], rayY[3];                             // the look of each plate: ray + x rayX + y rayY
     uniform vec4 lay[3];                                               // how the sheet lies: cos, sin, shift
     uniform vec3 mark[3];                                              // flight path marker: place, radius
-    uniform vec2 pos; uniform ivec2 cell; uniform float high, sun, dots, haze, px; uniform vec3 ink[3], paper;
+    uniform vec2 pos; uniform ivec2 cell; uniform float high, sun, dots, haze, trim; uniform vec3 ink[3], paper;
     out vec4 o;
     const float FIELD = 2640., TAU = 6.2831853;
     float hash(ivec2 c) { uint h = uint(c.x) * 374761393u ^ uint(c.y) * 668265263u; h = (h ^ h >> 13) * 1274126177u; h ^= h >> 16; h *= 2246822519u; h ^= h >> 13; return float(h >> 8) / 16777216.; }
     float band(float p, float a, float b, float w) { return clamp((min(b, p + w * .5) - max(a, p - w * .5)) / w, 0., 1.); }
     // Round dots on a grid turned by the angle of the ink. Light tones print dots, dark ones leave holes.
-    float raster(float tone, vec2 p, int i) {
+    const vec2 ANGLE[3] = vec2[3](vec2(1, 0), vec2(.2588, .9659), vec2(.9659, .2588));
+    float raster(float tone, vec2 a) {
       if (tone < .004) return 0.; if (tone > .996) return 1.;
-      vec2 t = i == 0 ? vec2(1, 0) : i == 1 ? vec2(.2588, .9659) : vec2(.9659, .2588);
-      vec2 a = vec2(dot(p, t), dot(p, vec2(-t.y, t.x))) * TAU / dots;
       float w = 1. - 2. * tone, cut = .5 + .5 * w * (.715 + .285 * w * w);
       float slope = .25 * length(sin(a)) * TAU / dots;
       return clamp((.5 + .25 * (cos(a.x) + cos(a.y)) - cut) / max(slope, .5 / dots) + .5, 0., 1.);
     }
-    float land(int i, vec3 d, vec2 p) {
-      // The point on the ground, and how much ground one pixel covers there.
+    // What ink i prints on the ground along the look d, seen through a spot "wide" pixels across.
+    // far: how much of the field has melted into the distance. ew: the roads that run towards the sun.
+    const vec2 MELT[3] = vec2[3](vec2(1.1, 2.4), vec2(.7, 2.), vec2(2., 3.2));      // in rows of dots a field is high
+    float field(int i, vec3 d, float wide, out float far, out float ew) {
       float k = high / -d.z, kk = k / -d.z;
       vec2 g = d.xy * k, gx = (rayX[i].xy * -d.z + d.xy * rayX[i].z) * kk, gy = (rayY[i].xy * -d.z + d.xy * rayY[i].z) * kk;
       vec2 foot = vec2(length(vec2(gx.x, gy.x)), length(vec2(gx.y, gy.y)));
-      float far = clamp((5. - FIELD / foot.x) / 3.5, 0., 1.); far = max(far, clamp((5. - FIELD / foot.y) / 3.5, 0., 1.)); far = far * far * (3. - 2. * far);
+      far = 1. - smoothstep(MELT[i].x, MELT[i].y, FIELD / max(foot.x, foot.y) / dots); foot *= wide;
       g += pos; vec2 c = floor(g / FIELD), q = g - c * FIELD; ivec2 n = ivec2(c) + cell;
       // Every mile a road, half way a narrow track.
       vec2 a = vec2((n.x & 1) == 0 ? 40. : 14., (n.y & 1) == 0 ? 46. : 14.), b = FIELD - vec2((n.x & 1) == 0 ? 14. : 40., (n.y & 1) == 0 ? 14. : 46.);
-      // Pixels that see half a field or more see its mean.
-      float ew = mix(band(q.y, a.y, b.y, foot.y), .977, smoothstep(.15, .5, foot.y / FIELD)), tone = 0.;
-      if (far < 1.) {
-        float square = band(q.x, a.x, b.x, foot.x) * ew;
-        int crop = int(texelFetch(crops, ivec2(int(hash(n + ivec2(7, 1111)) * 128.), 0), 0)[i] * 255. + .5);
-        if (crop == 1) tone = square;
-        else if (crop == 2) { vec2 r = q - (a + b) * .5; float l = length(r) + 1e-3; tone = min(square, clamp((1262. - l) * l / length(vec2(dot(r, gx), dot(r, gy))) + .5, 0., 1.)); }
-        else if (crop == 5) { float s = 0.; for (float z = 0.; z < 4.; z++) s += band(q.y, a.y + z * 646., a.y + z * 646. + 323., foot.y); tone = s * band(q.x, a.x, b.x, foot.x); }
-      }
-      if (far == 0.) return tone;
-      // Far away the fields melt into gold: solid yellow, coral dots that shrink towards the light.
-      float low = clamp(-d.z / haze, 0., 1.), gold = i == 0 ? 1. : i == 1 ? .5 * low : 0.;
-      return raster(mix(tone, gold, far), p, i) * mix(1., ew, far);
+      // Spots that see half a field or more see its mean.
+      ew = mix(band(q.y, a.y, b.y, foot.y), .977, smoothstep(.15, .5, foot.y / FIELD));
+      if (far == 1. && i != 2) return 0.;
+      // Yellow and coral break up into dots. The dark ink would leave crumbs, so its fields shrink until they are gone, with clean edges.
+      // How much is worked out once for each field, at its middle, so that a square stays a square.
+      vec2 m = (c + .5) * FIELD - pos;
+      float less = i == 2 ? 1. - smoothstep(MELT[2].x, MELT[2].y, FIELD * high / (dot(m, m) * length(rayX[i])) / dots) : 0., in_ = less * 1320.;
+      if (less == 1.) return 0.;
+      float square = band(q.x, a.x + in_, b.x - in_, foot.x) * (i == 2 ? band(q.y, a.y + in_, b.y - in_, foot.y) : ew);
+      int crop = int(texelFetch(crops, ivec2(int(hash(n + ivec2(7, 1111)) * 128.), 0), 0)[i] * 255. + .5);
+      if (crop == 1) return square;
+      if (crop == 2) { vec2 r = q - (a + b) * .5; float l = length(r) + 1e-3; return min(square, clamp((1262. * (1. - less) - l) * l / (wide * length(vec2(dot(r, gx), dot(r, gy)))) + .5, 0., 1.)); }
+      if (crop == 5) { float s = 0.; for (float z = 0.; z < 4.; z++) s += band(q.y, a.y + z * 646., a.y + z * 646. + 323., foot.y); return s * band(q.x, a.x, b.x, foot.x); }
+      return 0.;
+    }
+    float land(int i, vec3 d, vec2 p) {
+      float far, ew, away, side, tone = field(i, d, 1., far, ew);
+      if (far == 0. || i == 2) return tone;
+      // Far away the fields melt into gold: solid yellow, coral dots that shrink towards the light. The dots are printed whole:
+      // each one takes its size once, from the ground its cell covers, so no edge of a field ever cuts through it.
+      vec2 t = ANGLE[i], u = vec2(-t.y, t.x), a = vec2(dot(p, t), dot(p, u)), k = floor(a / dots + .5) * dots, m = k.x * t + k.y * u - mid;
+      vec3 e = ray[i] + rayX[i] * m.x + rayY[i] * m.y; e.z = min(e.z, -1e-5);
+      float full = field(i, e, dots, away, side), low = clamp(-e.z / haze, 0., 1.), gold = i == 0 ? 1. : max(0., .54 * low - .04);
+      return mix(tone, raster(mix(full, gold, away), a * TAU / dots), smoothstep(0., .35, far)) * mix(1., ew, far);
     }
     void main() {
       vec2 p = vec2(gl_FragCoord.x, win.y - gl_FragCoord.y), m = p - mid;
@@ -79,7 +92,7 @@ const PRINT = (function () {
       for (int i = 0; i < 3; i++) {
         float full = name[i];
         vec2 s = m - lay[i].zw; s = vec2(s.x * lay[i].x + s.y * lay[i].y, s.y * lay[i].x - s.x * lay[i].y) + mid;
-        float in_ = clamp(min(min(s.x - frame.x, frame.z - s.x), min(s.y - frame.y, frame.w - s.y)) + .5, 0., 1.);
+        float in_ = clamp(min(min(s.x - frame.x, frame.z - s.x), min(s.y - frame.y, frame.w - s.y)) + .5, 0., 1.) * clamp(trim - p.y + .5, 0., 1.);
         if (in_ > 0. && full < 1.) {
           vec3 d = ray[i] + rayX[i] * m.x + rayY[i] * m.y;
           float ground = clamp(.5 - d.z / length(vec2(rayX[i].z, rayY[i].z)), 0., 1.), t = 0.;
@@ -150,7 +163,7 @@ const PRINT = (function () {
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, crops); gl.uniform1i(u.crops, 1); gl.activeTexture(gl.TEXTURE0);
         gl.uniform2f(u.win, w, h); gl.uniform2fv(u.mid, v.mid); gl.uniform4fv(u.frame, v.frame);
         gl.uniform3fv(u.ray, v.ray); gl.uniform3fv(u.rayX, v.rayX); gl.uniform3fv(u.rayY, v.rayY); gl.uniform4fv(u.lay, v.lay); gl.uniform3fv(u.mark, v.mark);
-        gl.uniform2fv(u.pos, v.pos); gl.uniform2iv(u.cell, v.cell); gl.uniform1f(u.high, v.high); gl.uniform1f(u.sun, v.sun); gl.uniform1f(u.dots, v.dots); gl.uniform1f(u.haze, v.haze);
+        gl.uniform2fv(u.pos, v.pos); gl.uniform2iv(u.cell, v.cell); gl.uniform1f(u.high, v.high); gl.uniform1f(u.sun, v.sun); gl.uniform1f(u.dots, v.dots); gl.uniform1f(u.haze, v.haze); gl.uniform1f(u.trim, v.trim);
         gl.uniform3fv(u.ink, INK.flat().map(c => c / 255)); gl.uniform3fv(u.paper, PAPER.map(c => c / 255));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },

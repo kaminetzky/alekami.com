@@ -297,6 +297,8 @@ async function main() {
   if (opt.fps) await page.fps(Number(opt.fps));
   if (opt.eval) console.log("eval   ", JSON.stringify(await page.eval(opt.eval), null, 1));
   console.log(`page    ${isUrl ? target : pathPart} at ${W}x${H} @${dpr}, loaded in ${page.loadMs} ms, ${files} files, ${(bytes / 1024).toFixed(0)} KB${hosts.size ? ", outside hosts: " + [...hosts].join(", ") : ""}`);
+  const l = os.loadavg()[0], n = os.cpus().length;      // a page that adapts to a slow computer looks worse here than for a visitor
+  if (l > n * 1.3) console.log(`machine busy with other work (load ${l.toFixed(0)} on ${n} cores): frame times and automatic quality steps in this run are worse than for a visitor. Do not tune the page to them, look again later if it matters.`);
 }
 
 function along(pts, n) { // n points spread evenly along a polyline
