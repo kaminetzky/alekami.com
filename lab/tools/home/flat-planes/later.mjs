@@ -1,0 +1,3 @@
+// The calm state at its best, frame times then, and what it costs: node lab/tools/look.mjs /home/flat-planes/ --script lab/tools/home/flat-planes/later.mjs --wait 9 --out <folder>
+export default async page => { await page.wait(4000); await page.eval("PAGE.time = 60 + PAGE.L.turn.steady + PAGE.L.turn.best - 60 % 16.6 - 1.5, 1"); await page.wait(1500); await page.shot("best");
+  const a = await page.eval("PAGE.state"); await page.wait(4000); const b = await page.eval("PAGE.state"); console.log("calm: pictures a second", ((b.frames - a.frames) / (b.time - a.time)).toFixed(1), "land drawn again", b.drawn !== a.drawn, JSON.stringify(b)); await page.shot("after"); };

@@ -1,5 +1,5 @@
 // A very small stand-in for a 2D canvas, so that the page's own drawing code can be run and looked at without a browser.
-// Knows: paths of straight lines, fill (nonzero), stroke, linear gradients, solid colours, globalAlpha, setTransform.
+// Knows: paths of straight lines, fill (nonzero, evenodd), stroke, linear gradients, solid colours, globalAlpha, setTransform.
 import zlib from "node:zlib"; import fs from "node:fs";
 const css = s => { if (s[0] === "#") return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)).concat(1); const v = s.match(/[\d.]+/g).map(Number); return v.length < 4 ? [...v, 1] : v; };
 class Gradient { constructor(...p) { this.p = p; this.s = []; } addColorStop(t, c) { this.s.push([t, css(c)]); }
@@ -13,12 +13,12 @@ export class Canvas {
   rect(x, y, w, h) { this.path.push([this.t(x, y), this.t(x + w, y), this.t(x + w, y + h), this.t(x, y + h)]); }
   arc(x, y, r) { const q = []; for (let i = 0; i < 24; i++) q.push(this.t(x + r * Math.cos(i * Math.PI / 12), y + r * Math.sin(i * Math.PI / 12))); this.path.push(q); }
   fillRect(x, y, w, h) { this.beginPath(); this.rect(x, y, w, h); this.fill(); }
-  fill(rings = this.path, style = this.fillStyle) {
+  fill(rings = this.path, style = this.fillStyle) { const odd = rings === "evenodd"; if (typeof rings === "string") rings = this.path;
     const W = this.width, H = this.height, S = 5, cov = new Float32Array(W + 2), col = typeof style === "string" ? css(style) : null; let lo = H, hi = 0; for (const r of rings) for (const p of r) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
     const im = this.m;
     for (let y = Math.max(0, Math.floor(lo)); y < Math.min(H, hi); y++) { cov.fill(0); let any = false;
       for (let s = 0; s < S; s++) { const Y = y + (s + .5) / S, xs = []; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[j], b = r[i]; if ((a[1] > Y) !== (b[1] > Y)) xs.push([a[0] + (Y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), a[1] > Y ? 1 : -1]); }
-        xs.sort((a, b) => a[0] - b[0]); let n = 0; for (let i = 0; i < xs.length - 1; i++) { n += xs[i][1]; if (!n) continue; const a = Math.max(0, xs[i][0]), b = Math.min(W, xs[i + 1][0]); if (b <= a) continue; any = true; for (let x = Math.floor(a); x < b; x++) cov[x] += (Math.min(b, x + 1) - Math.max(a, x)) / S; } }
+        xs.sort((a, b) => a[0] - b[0]); let n = 0; for (let i = 0; i < xs.length - 1; i++) { n += odd ? 1 : xs[i][1]; if (!(odd ? n & 1 : n)) continue; const a = Math.max(0, xs[i][0]), b = Math.min(W, xs[i + 1][0]); if (b <= a) continue; any = true; for (let x = Math.floor(a); x < b; x++) cov[x] += (Math.min(b, x + 1) - Math.max(a, x)) / S; } }
       if (!any) continue; for (let x = 0; x < W; x++) if (cov[x] > 0) { const c = col || style.at((x + .5 - im[4]) / im[0], (y + .5 - im[5]) / im[3]), k = Math.min(1, cov[x]) * c[3] * this.globalAlpha, o = (y * W + x) * 3; for (let q = 0; q < 3; q++) this.px[o + q] += (c[q] - this.px[o + q]) * k; } }
   }
   stroke() { const w = this.lineWidth * Math.abs(this.m[0]) / 2; for (const r of this.path) for (let i = 1; i < r.length; i++) { const [a, b] = [r[i - 1], r[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[1] - a[1]) / l * w, y = -(b[0] - a[0]) / l * w; this.fill([[[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]]], this.strokeStyle); } }

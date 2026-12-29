@@ -9,7 +9,7 @@ import { LAYOUT, distance } from "./letters.js";
 export const BOXES = 72, N = BOXES * 6;
 export const RUN = {
   wide: { seed: 27, lr: .006, soft: .05 },
-  tall: { seed: 14, lr: .012, soft: .15 },
+  tall: { seed: 11, lr: .012, soft: .1 },
 };
 const STEPS = 2000, BATCH = 768, POOL = BATCH * 24, SHARP = .003;
 
@@ -37,9 +37,9 @@ export function untrained(kind, seed = RUN[kind].seed) {
   const r = random(seed), w = new Float32Array(N), tall = kind === "tall";
   for (let i = 0, j = 0; i < BOXES; i++, j += 6) {
     const up = r() < .68, a = r(), b = r();
-    if (tall) { w[j] = ((i + a) / BOXES * 2 - 1) * .97; w[j + 1] = (i % 3 ? -.32 : .32) + (b - .5) * .3; } else { w[j] = ((i + .5) / BOXES * 2 - 1) * .98 + (a - .5) * .1; w[j + 1] = (b - .5) * .17; }
+    if (tall) { w[j] = ((i + a) / BOXES * 2 - 1) * .97; w[j + 1] = (i % 3 ? -.25 : .33) + (b - .5) * (i % 3 ? .34 : .22); } else { w[j] = ((i + .5) / BOXES * 2 - 1) * .98 + (a - .5) * .1; w[j + 1] = (b - .5) * .17; }
     const lean = (r() - .5) * (tall ? .24 : .12), p = r(), q = r(), s = tall ? 1.4 : 1;
-    w.set(up ? [(.022 + p * .012) * s, 0, lean, (tall ? .23 : .1) * (.6 + q * .5)] : [(.035 + p * .03) * s, (q - .5) * .02, lean * .16, (.02 + q * .008) * (tall ? 2 : 1)], j + 2);
+    w.set(up ? [(.022 + p * .012) * s, 0, lean, (tall ? (i % 3 ? .27 : .18) : .1) * (.6 + q * .5)] : [(.035 + p * .03) * s, (q - .5) * .02, lean * .16, (.02 + q * .008) * (tall ? 2 : 1)], j + 2);
   }
   return w;
 }
@@ -90,30 +90,5 @@ export function train(kind, out, seed = RUN[kind].seed) {
   for (let j = 0; j < N; j += 6) if (thickness(w, j) < .005 || distance(rings, w[j], w[j + 1]) < -.02) w.fill(0, j + 2, j + 6);
   out(mark, w);
   return w;
-}
-// Mean squared error of the weights w over some points, at one fixed sharpness.
-const FOCUS = 1 / .006;
-export function error(w, { x: px, y: py, d: pd, n }) {
-  let sum = 0;
-  for (let p = 0; p < n; p++) {
-    const X = px[p], Y = py[p], d = pd[p] * FOCUS; let none = 1;
-    for (let j = 0; j < N; j += 6) {
-      const x = X - w[j], y = Y - w[j + 1], ax = w[j + 2], ay = w[j + 3], bx = w[j + 4], by = w[j + 5], D = Math.abs(ax * by - ay * bx); if (D < 1e-9) continue;
-      const da = (D - Math.abs(x * by - y * bx)) / Math.sqrt(bx * bx + by * by + 1e-9) * FOCUS, db = (D - Math.abs(x * ay - y * ax)) / Math.sqrt(ax * ax + ay * ay + 1e-9) * FOCUS;
-      none *= 1 - (.5 + .5 * da / Math.sqrt(1 + da * da)) * (.5 + .5 * db / Math.sqrt(1 + db * db));
-    }
-    const e = .5 - none - .5 * d / Math.sqrt(1 + d * d); sum += e * e;
-  }
-  return sum / n;
-}
-// The flat sheet through the space of weights: from the end of the training towards its start (u), and the direction in which
-// the way there bends most (v), found by power iteration. xy: where each mark of the training lies on that sheet.
-export function sheet(marks) {
-  const end = marks[marks.length - 1], away = marks.map(w => Float64Array.from(w, (a, i) => a - end[i])), dot = (a, b) => { let s = 0; for (let i = 0; i < N; i++) s += a[i] * b[i]; return s; };
-  const size = Math.sqrt(dot(away[0], away[0])), u = away[0].map(a => a / size), rest = away.map(a => { const c = dot(a, u); return a.map((q, i) => q - c * u[i]); });
-  let v = rest[rest.length >> 1].slice();
-  for (let k = 0; k < 40; k++) { const q = new Float64Array(N); for (const r of rest) { const c = dot(r, v); for (let i = 0; i < N; i++) q[i] += c * r[i]; } const l = Math.sqrt(dot(q, q)); v = q.map(a => a / l); }
-  v = v.map(a => -a); // either sign is right, with this one the way comes in from the left
-  return { end, u: Float32Array.from(u, a => a * size), v: Float32Array.from(v, a => a * size), xy: away.map(a => [dot(a, u) / size, dot(a, v) / size]) };
 }
 export function weights(s, x, y, out) { for (let i = 0; i < N; i++) out[i] = s.end[i] + x * s.u[i] + y * s.v[i]; return out; }

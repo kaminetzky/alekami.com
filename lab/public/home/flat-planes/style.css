@@ -1,27 +1,32 @@
-/* Without scripts: the same poster, flat. With scripts the canvas prints it, and the words of the links lie on two mesas. */
-:root { --violet: #2c1a4a; --top: #ffd79a; }
-html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
-html { background: linear-gradient(#8db3c4 6.1%, #f7c9a0 6.1% 11%, #ffe3b5 11% 14.5%, #f79a55 14.5% 72%, #ee8449 72%); }
-canvas { display: none; }
-main { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-h1 { position: absolute; left: 4.3%; right: 4.3%; top: 32%; margin: 0; color: var(--top); text-align: center; text-transform: uppercase; font: 800 13vw/.9 "Big Shoulders Display", Impact, "Arial Narrow", sans-serif; text-shadow: .01em .02em #8f2c4c, .02em .04em #8f2c4c, .04em .07em #3b2a6e, .06em .1em #3b2a6e; }
-nav { position: absolute; left: 4.3%; bottom: 6%; }
-a { position: relative; pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 150px; height: 50px; margin-right: 18px; background: var(--top); color: var(--violet);
-  font: 800 25px/1 "Big Shoulders Display", "Arial Narrow", "Helvetica Neue Condensed Bold", Impact, sans-serif; letter-spacing: .015em; text-decoration: none; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; touch-action: manipulation; }
-a span { padding: .15em 0 .02em; border-bottom: .09em solid transparent; }
-a:active span { border-color: currentColor; }
-@media (hover: hover) { a:hover span { border-color: currentColor; } }
-a:focus-visible { outline: 3px solid var(--violet); outline-offset: -7px; }
-
-.live { background: #8db3c4; }
-.live canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+/* Without scripts, or without WebGL: the same land as a flat poster. With them the canvas lies over it. --left is where the K and the links begin. */
+:root { --pale: #ffe3bc; --cap: clamp(17px, 10px + .834vw, 32px); --left: max(5.834vw, env(safe-area-inset-left) + 15px); }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #5d2d6d; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 1; visibility: hidden; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.live canvas { visibility: visible; }
 .held canvas { cursor: grabbing; }
-.live h1 { inset: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.live nav { position: static; }
-.live a { position: fixed; min-width: 0; margin: 0; background: none; }
+.poster { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.live .poster, .poster.tall { display: none; }
+h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+nav { position: fixed; z-index: 2; left: var(--left); bottom: max(3.6vh - 7px, env(safe-area-inset-bottom) - 7px); padding-right: env(safe-area-inset-right); pointer-events: none; font-size: 0; }
+a { position: relative; pointer-events: auto; display: inline-block; box-sizing: border-box; height: calc(var(--cap) * 1.35 + 22px); min-height: 44px; margin-right: calc(var(--cap) * 1.8); padding-top: 13px; color: var(--pale); font-size: max(16px, var(--cap)); text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; }
+a svg { display: block; height: var(--cap); fill: currentColor; }
+a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+a::after { content: ""; position: absolute; left: 0; right: 0; top: calc(13px + var(--cap) * 1.32); height: max(2px, var(--cap) * .09); background: currentColor; }
+a:active::after { height: max(4px, var(--cap) * .2); }
+@media (hover: hover) { a:hover::after { height: max(4px, var(--cap) * .2); } }
+a:focus-visible { outline: 2px solid var(--pale); outline-offset: 6px; }
+
+@media (max-aspect-ratio: 19/20) {
+  :root { --cap: clamp(21px, 6.15vw, 38px); --left: 4.1vw; }
+  nav { bottom: calc(env(safe-area-inset-bottom) + 5.4vh - 7px); }
+  html:not(.live) .poster.tall { display: block; }
+  .poster.wide { display: none; }
+}
 
 .edge { display: none; }
 @supports (-webkit-touch-callout: none) {
-  .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: #8db3c4; }
-  .edge.foot { top: auto; bottom: 0; background: #ee8449; }
+  .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: #c9606b; }
+  .edge.foot { top: auto; bottom: 0; background: #452563; }
+  @media (max-aspect-ratio: 19/20) { .edge.foot { background: #1f1950; } }
 }

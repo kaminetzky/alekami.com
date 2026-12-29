@@ -1,7 +1,7 @@
-// Pictures without a browser: node still.mjs out.png width height steps time seconds-of-flight scale cut
-import { load, still } from "./eye.mjs"; load("land", "net", "light", "flight", "view");
-import { make, plan } from "./learn.mjs";
-const out = process.argv[2], [W = 1440, H = 900, steps = 360, time = 0, fly = 8, scale = 1, ...cut] = process.argv.slice(3).map(Number), L = LAND.layout(W, H), net = make(L, +(process.env.SEED ?? 10));
-for (let i = 0; i < steps; i++) net.step(...plan(i / 384));
-const f = new FLIGHT.Flight(L.circles); for (let i = 0; i < fly * 120; i++) f.step(1 / 120);
-console.log(out, "corners, shadow corners", still(net, L, time, { ...f, up: L.up }, out, { scale, cut: cut.length ? cut : null }).join(" "), "at", f.x.toFixed(0), f.y.toFixed(0));
+// The finished land as a picture, without a browser: node still.mjs out.png [width height left dpr samples seconds-in-the-turn (none: no aircraft) evening (0 to 1) box (x,y,w,h: only this part)]
+import { load, render, save } from "./eye.mjs"; load("land", "light", "view", "flight");
+const [out, W = 1440, H = 900, left = 84, dpr = 1, ss = 3, fly = NaN, late = 1, box] = process.argv.slice(2).map((v, i) => i === 8 ? v.split(",").map(Number) : i ? v === "-" ? NaN : +v : v), L = LAND.layout(W, H, left), cam = L.cam;
+const solids = VIEW.sweep([VIEW.plain(LAND.PLAIN), ...LAND.country(L), ...LAND.strokes(L)].map(u => VIEW.solid(u, u.planes, cam)), cam), plane = [], glow = [];
+for (const t of Number.isNaN(fly) ? [] : fly < 0 ? Array.from({ length: 12 }, (_, i) => -4 + i * 1.7) : [fly]) { const a = FLIGHT.shape(new FLIGHT.Flight(L.turn).pose(t, cam.at), LAND.sun, cam.at), q = cam.see(a.lamp.at); plane.push(...a.sides); if (q[2] > 0) { const z = Math.max(.8, Math.min(1.4, FLIGHT.SPAN / q[2] * L.f / 55)); glow.push([q[0], q[1], a.lamp.c, z, 0]); if (a.glint.big > .1) glow.push([...cam.see(a.glint.at).slice(0, 2), [1, .99, .95], z * a.glint.big, 1]); } }
+const t = Date.now(); save(out, render(L, cam, solids, L.letters.map(() => 1), L.first + (L.last - L.first) * late, { ss, dpr, plane, glow, box }));
+console.log(out, Date.now() - t, "ms, evening", L.first.toFixed(1), "to", L.last.toFixed(1), "head", L.head.toFixed(0), "foot", L.foot.toFixed(0), "last corner", L.letters.at(-1).flat().map(p => L.cam.see([...p, LAND.RISE])[0]).reduce((a, b) => Math.max(a, b)).toFixed(0));

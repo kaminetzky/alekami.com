@@ -1,57 +1,45 @@
-// A small ray caster that shows the land without a browser. Used to find composition, letters and colours.
-import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
-export const HERE = path.dirname(fileURLToPath(import.meta.url)), PAGE = path.resolve(HERE, "../../../public/home/flat-planes");
-export const load = (...names) => { for (const n of names) vm.runInThisContext(fs.readFileSync(path.join(PAGE, n + ".js"), "utf8"), { filename: n + ".js" }); };
+// The page's own drawing code as a picture without a browser: the same solids, the same inks, shadow walls counted per sample as the stencil does.
+import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
+const PAGE = process.env.PAGE_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../public/home/flat-planes");
+export const load = (...names) => names.forEach(n => { let text = fs.readFileSync(path.join(PAGE, n + ".js"), "utf8"); for (const s of (process.env.SWAP || "").split(";;").filter(Boolean)) { const [a, b] = s.split("=>"); text = text.replaceAll(a, b); } vm.runInThisContext(text, { filename: n + ".js" }); });      // SWAP="old=>new;;old=>new": try another value without touching the page
+const NEAR = 20, clip = p => { const o = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], s = a[2] - NEAR, t = b[2] - NEAR; if (s >= 0) o.push(a); if (s >= 0 !== t >= 0) { const r = s / (s - t); o.push(a.map((v, k) => v + (b[k] - v) * r)); } }); return o; };
+// solids and lamps as the page has them; plane: [{ p: corners, c: colour }]; ss: samples across a pixel; dpr: pixels per point; box: only this part of the window (x, y, w, h).
+export function render(L, cam, solids, lamps, evening, { ss = 3, dpr = 1, plane = [], glow = [], box = [0, 0, L.W, L.H] } = {}) {
+  const S = ss * dpr, [bx, by] = box, w = Math.round(box[2] * S), h = Math.round(box[3] * S), CX = L.W / 2 - bx, CY = L.H / 2 - by, depth = new Float32Array(w * h), id = new Uint16Array(w * h), st = new Int16Array(w * h), list = [null], f = cam.f;
+  const fill = (corners, code, gain = 1) => {
+    const v = clip(corners.map(cam.view)); if (v.length < 3) return; let n = [0, 0, 0];
+    v.forEach((a, i) => { const b = v[(i + 1) % v.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); });
+    const d = n[0] * v[0][0] + n[1] * v[0][1] + n[2] * v[0][2]; if (Math.abs(d) < 1e-9) return;
+    const A = n[0] / d / f / S, B = -n[1] / d / f / S, C = n[2] / d + (-n[0] * CX + n[1] * CY) / d / f, p = v.map(q => [(CX + f * q[0] / q[2]) * S, (CY - f * q[1] / q[2]) * S]);
+    let y0 = 1e9, y1 = -1e9, ar = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); ar += a[0] * b[1] - b[0] * a[1]; });
+    const turn = ar < 0 ? 1 : -1; if (code && ar > 0) return;       // seen from behind
+    for (let y = Math.max(0, Math.ceil(y0 - .5)), to = Math.min(h - 1, Math.floor(y1 - .5)); y <= to; y++) { const Y = y + .5; let a = 1e9, b = -1e9;
+      for (let i = 0; i < p.length; i++) { const P = p[i], Q = p[(i + 1) % p.length]; if (P[1] <= Y !== Q[1] <= Y) { const x = P[0] + (Q[0] - P[0]) * (Y - P[1]) / (Q[1] - P[1]); if (x < a) a = x; if (x > b) b = x; } }
+      const s = Math.max(0, Math.ceil(a - .5)), e = Math.min(w - 1, Math.ceil(b - .5) - 1); let z = A * (s + .5) + B * Y + C, k = y * w + s;
+      if (!code) for (let x = s; x <= e; x++, k++, z += A) { if (z > depth[k]) st[k] += turn; } else for (let x = s; x <= e; x++, k++, z += A) if (z * gain > depth[k]) { depth[k] = z; id[k] = code; } }
+  };
+  for (const s of solids) for (const side of s.sides) if (side.p.length > 2) { const lamp = (s.kind === "name" ? lamps[s.letter] : 1) * (side.seen ?? 1); list.push({ q: [...side.q, side.lit ? 0 : lamp], n: side.n, o: side.p[0] }); fill(side.p, list.length - 1, s.kind === "land" ? Infinity : side.q[0] > 1 ? 1.0002 : 1);
+    if (side.lit) { list.push({ q: [...side.q, lamp], n: side.n, o: side.p[0] }); for (const p of side.lit) fill(p, list.length - 1, 1.00001); } }
+  const wall = new Float32Array(3 * 60000), m = VIEW.walls(solids, wall);
+  for (let i = 0; i < m; i += 18) { const c = k => [wall[i + k * 3], wall[i + k * 3 + 1], wall[i + k * 3 + 2]]; fill([c(0), c(1), c(5), c(2)], 0); }
+  for (const s of plane) { list.push({ c: s.c }); fill(s.p, list.length - 1); }
+  const ow = Math.round(box[2] * dpr), oh = Math.round(box[3] * dpr), out = new Float32Array(ow * oh * 3), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) { let r = 0, g = 0, b = 0, last = -1, c = null; const u = (bx + (x + .5) / dpr) / L.W, v = (by + (y + .5) / dpr) / L.H, X = (u - .5) * L.W / f, Y = (.5 - v) * L.H / f;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const k = (y * ss + j) * w + x * ss + i, key = id[k] * 2 + (st[k] ? 1 : 0);
+      if (key !== last) { last = key; const t = list[id[k]]; if (!t) c = [1, 0, 1]; else if (t.c) c = t.c; else { const d = [0, 1, 2].map(i => cam.fwd[i] + cam.right[i] * X + cam.up[i] * Y), s = dot(t.n, [0, 1, 2].map(i => t.o[i] - cam.at[i])) / dot(t.n, d), p = [0, 1, 2].map(i => cam.at[i] + d[i] * s);
+        c = LIGHT.ink(t.q, u, v, p, L, evening + LAND.SLOPE * (p[0] * LAND.TO[0] + p[1] * LAND.TO[1]), !st[k], .06); } }
+      r += c[0]; g += c[1]; b += c[2]; }
+    const o = (y * ow + x) * 3, q = ss * ss; out[o] = r / q; out[o + 1] = g / q; out[o + 2] = b / q; }
+  // Lamps and the flash of the wing, as the last shader in draw.js draws them. z: size in points, soft: 1 for the flash.
+  for (const [gx, gy, c, z, soft] of glow) { const sx = (gx - bx) * dpr, sy = (gy - by) * dpr, R = Math.ceil(z * 10 * dpr); for (let y = Math.max(0, Math.floor(sy - R)); y < Math.min(oh, sy + R); y++) for (let x = Math.max(0, Math.floor(sx - R)); x < Math.min(ow, sx + R); x++) {
+    const l = Math.hypot(x + .5 - sx, y + .5 - sy) / dpr / z, a = Math.max(0, soft ? .95 * Math.exp(-l * l / 6) - .005 : Math.max(Math.min(1, 1.9 - l), .5 * Math.exp(-l * l / 7) - .01)), k = (y * ow + x) * 3; for (let n = 0; n < 3; n++) out[k + n] += (c[n] - out[k + n]) * a; } }
+  return { w: ow, h: oh, data: out };
+}
 const table = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc = b => { let c = 0xffffffff; for (const v of b) c = table[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 const chunk = (type, data) => { const h = Buffer.alloc(8); h.writeUInt32BE(data.length, 0); h.write(type, 4); const t = Buffer.concat([h.subarray(4), data]), e = Buffer.alloc(4); e.writeUInt32BE(crc(t), 0); return Buffer.concat([h.subarray(0, 4), t, e]); };
-export function png(file, w, h, rgb) {
-  const raw = Buffer.alloc((w * 3 + 1) * h), head = Buffer.alloc(13);
-  for (let y = 0; y < h; y++) Buffer.from(rgb.buffer, y * w * 3, w * 3).copy(raw, y * (w * 3 + 1) + 1);
-  head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
+export function save(file, { w, h, data }) {
+  const raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w * 3; x++) raw[y * (w * 3 + 1) + 1 + x] = Math.max(0, Math.min(255, Math.round(data[y * w * 3 + x] * 255 + Math.random() - .5)));
+  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
   fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", zlib.deflateSync(raw, { level: 3 })), chunk("IEND", Buffer.alloc(0))]));
-}
-// solids: [{ faces: [{ n: [x,y,z], d, lit: [r,g,b], dark: [r,g,b] }], box: [x0,y0,x1,y1] on the screen }], n.p <= d is inside. sky(y) gives a colour. sun: unit vector to the sun.
-// The land as a network has it, at a time of the day, with the aircraft.
-export function still(net, L, time, plane, file, { scale = 1, ss = 2, cut = null } = {}) {
-  const I = LIGHT.light(time), solids = [...VIEW.PLAINS, ...net.units.map((u, k) => VIEW.land(u.kind, net.planes(k)))], c = v => v.map(x => x * 255);
-  const m = L.size; if (plane) solids.push(...FLIGHT.shape(plane.x * m, L.line + plane.y * m, plane.up, plane.head, plane.bank, m).parts.map(VIEW.part));
-  VIEW.colour(solids, I);
-  const tri = new Float32Array(1e6), counts = [VIEW.triangles(solids, tri) / 9, VIEW.shadows(solids, I.sun, tri) / 3];
-  const list = solids.map(s => { if (s.kind === "plain") return { faces: [{ n: [0, 0, 1], d: 0, lit: c(s.sides[0].lit), dark: c(s.sides[0].dark) }, { n: [0, -1, 0], d: -s.sides[0].p[0][1], lit: [0, 0, 0], dark: [0, 0, 0] }, { n: [0, 1, 0], d: s.sides[0].p[2][1], lit: [0, 0, 0], dark: [0, 0, 0] }] };
-    let b = [1e9, 1e9, -1e9, -1e9]; for (const { p } of s.sides) for (const q of p) { const e = LAND.seen(L, q[0], Math.max(q[1], 20), q[2]); b = [Math.min(b[0], e[0]), Math.min(b[1], e[1]), Math.max(b[2], e[0]), Math.max(b[3], e[1])]; }
-    return { box: b, faces: s.sides.filter(f => f.p.length).map(f => ({ n: f.n, d: f.n[0] * f.p[0][0] + f.n[1] * f.p[0][1] + f.n[2] * f.p[0][2], lit: c(f.lit), dark: c(f.dark) })) }; });
-  picture(L, list, I.sun, y => c(I.sky[y < L.hy * .42 ? 0 : y < L.hy * .76 ? 1 : 2]), file, { scale, ss, cut });
-  return counts;
-}
-export function picture(L, solids, sun, sky, file, { scale = 1, ss = 2, cut = null } = {}) {
-  const [X0, Y0] = cut || [0, 0], w = Math.round((cut ? cut[2] : L.W) * scale), h = Math.round((cut ? cut[3] : L.H) * scale), rgb = new Uint8Array(w * h * 3), S = solids.map(s => ({ ...s, F: Float64Array.from(s.faces.flatMap(f => [...f.n, f.d])) }));
-  const hit = (list, ox, oy, oz, dx, dy, dz, any) => {
-    let best = 1e12, who = null, side = -1;
-    for (const s of list) {
-      let a = 1e-6, b = best, f = -1; const F = s.F;
-      for (let i = 0; i < F.length; i += 4) {
-        const v = F[i] * dx + F[i + 1] * dy + F[i + 2] * dz, u = F[i + 3] - F[i] * ox - F[i + 1] * oy - F[i + 2] * oz;
-        if (v < 0) { const t = u / v; if (t > a) { a = t; f = i >> 2; } } else if (v > 0) { const t = u / v; if (t < b) b = t; } else if (u < 0) b = -1;
-        if (a >= b) break;
-      }
-      if (a < b && (any || f >= 0)) { if (any) return s; best = a; who = s; side = f; }
-    }
-    return who && { t: best, s: who, f: side };
-  };
-  for (let y = 0; y < h; y++) {
-    const row = S.filter(s => !s.box || s.box[1] <= Y0 + (y + 1) / scale && s.box[3] >= Y0 + y / scale);
-    for (let x = 0; x < w; x++) {
-      const list = row.filter(s => !s.box || s.box[0] <= X0 + (x + 1) / scale && s.box[2] >= X0 + x / scale); let r = 0, g = 0, b = 0;
-      for (let k = 0; k < ss * ss; k++) {
-        const sx = X0 + (x + (k % ss + .5) / ss) / scale, sy = Y0 + (y + ((k / ss | 0) + .5) / ss) / scale, dx = (sx - L.cx) / L.f, dz = -(sy - L.hy) / L.f, H = hit(list, 0, 0, L.eye, dx, 1, dz);
-        let c;
-        if (!H) c = sky(sy);
-        else { const f = H.s.faces[H.f], t = H.t - 1e-4; c = f.lit; if (f.n[0] * sun[0] + f.n[1] * sun[1] + f.n[2] * sun[2] <= 0 || hit(S, dx * t + sun[0] * .02, t + sun[1] * .02, L.eye + dz * t + sun[2] * .02 + .01, ...sun, true)) c = f.dark; }
-        r += c[0]; g += c[1]; b += c[2];
-      }
-      const i = (y * w + x) * 3, n = ss * ss; rgb[i] = r / n + .5; rgb[i + 1] = g / n + .5; rgb[i + 2] = b / n + .5;
-    }
-  }
-  png(file, w, h, rgb);
 }

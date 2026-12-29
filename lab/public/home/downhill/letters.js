@@ -34,7 +34,7 @@ function line(text, y0, { high, stem, bar, gap, word }) {
 }
 export const LAYOUT = {
   wide: { box: [1.16, .56], rings: () => line("ALEX KAMINETZKY", -.115, { high: .23, stem: .048, bar: .046, gap: .025, word: .085 }) },
-  tall: { box: [1.18, 1.05], rings: () => [...line("ALEX", .06, { high: .52, stem: .135, bar: .115, gap: .045 }), ...line("KAMINETZKY", -.58, { high: .52, stem: .064, bar: .094, gap: .034 })] },
+  tall: { box: [1.18, 1.05], rings: () => [...line("ALEX", .13, { high: .40, stem: .105, bar: .092, gap: .04 }), ...line("KAMINETZKY", -.55, { high: .60, stem: .074, bar: .09, gap: .028 })] },
 };
 // Signed distance to the outlines, positive inside.
 export function distance(rings, x, y) {

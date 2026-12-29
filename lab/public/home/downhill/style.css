@@ -1,26 +1,30 @@
-html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #1f0a34; }
-body { background: linear-gradient(#2C2152, #74386a 18%, #B5536E 35%, #FFB67D 53%, #8A2A6E 62%, #2A0E46 78%, #1f0a34); font-family: Archivo, "Helvetica Neue", Arial, sans-serif; font-stretch: 88%; font-weight: 700; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-main { position: fixed; inset: 0; height: 100dvh; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #2c1040; }
+body { background: linear-gradient(#2C2152, #74386a 18%, #B5536E 35%, #FFC080 51%, #e2745f 53%, #d9535f 58%, #8A2A6E 70%, #3c1650 88%, #2c1040); font-family: Archivo, "Helvetica Neue", Arial, sans-serif; font-stretch: 88%; font-weight: 700; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* Half the width of the name, and the height of its middle: the same numbers as in view.js. */
+main { position: fixed; inset: 0; height: 100dvh; --half: min(43.9vw, 85dvh); --middle: 28.9dvh; --side: calc(50vw - var(--half) - 14px); }
 #picture, #picture > * { position: absolute; left: 0; top: 0; }
 #picture { inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
 #picture.held { cursor: grabbing; }
-/* Without scripts the name is plain text. With them the network writes it. */
-h1 { position: absolute; left: 0; right: 0; top: 16dvh; margin: 0; text-align: center; font-size: min(11vw, 20dvh); line-height: .95; font-weight: 700; text-transform: uppercase; color: #FFE3B5; pointer-events: none; }
-.js h1 { width: 1px; height: 1px; right: auto; top: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The name as plain outlines, until the picture lies over it, and for good where scripts do not run. */
+#picture > svg { left: 50%; top: var(--middle); width: calc(2 * var(--half)); transform: translate(-50%, -50%); fill: #FFDCAA; fill-rule: evenodd; }
+svg.tall { display: none; }
+h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The links stand under the two ends of the name. */
 nav { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; pointer-events: none;
-  padding: 0 max(calc(6.1vw - 14px), env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(calc(6.1vw - 14px), env(safe-area-inset-left)); }
+  padding: 0 max(var(--side), env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left)); }
 a { pointer-events: auto; position: relative; display: block; padding: 13px 14px 15px; font-size: 24px; line-height: 24px; letter-spacing: .005em; color: #FFE3B5; text-decoration: none; outline: 0; }
 /* The line under the word is a contour line: a thin one at rest, a full one slides in when the link is meant. */
 a::before, a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 8px; height: 2px; background: #E2625B; }
 a::after { height: 3px; bottom: 7.5px; background: #FFB67D; transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
 a:hover::after, a:focus-visible::after, a:active::after { transform: none; }
 a:focus-visible { box-shadow: 0 0 0 2px #FFE3B5; }
+@media (max-aspect-ratio: 9/10) { main { --half: min(44vw, 27dvh); --middle: 25dvh; } svg.wide { display: none; } svg.tall { display: block; } }
 @media (max-width: 500px) { nav { padding-bottom: max(22px, env(safe-area-inset-bottom)); } a { font-size: 22px; } }
-@media (max-height: 480px) { nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); } a { font-size: 19px; line-height: 20px; } }
+@media (max-height: 480px) { main { --middle: 26.3dvh; } nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); } a { font-size: 19px; line-height: 20px; } }
 @media (min-width: 1900px) { a { font-size: 32px; line-height: 32px; } nav { padding-bottom: 52px; } }
 @media (prefers-reduced-motion: reduce) { a::after { transition: none; } }
 .edge { display: none; }
 @supports (-webkit-touch-callout: none) {
   .edge { display: block; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9; pointer-events: none; background: #2C2152; }
-  .edge.foot { top: auto; bottom: 0; background: #1f0a34; }
+  .edge.foot { top: auto; bottom: 0; background: #2c1040; }
 }

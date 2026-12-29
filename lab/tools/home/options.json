@@ -35,7 +35,8 @@
     "slug": "downhill",
     "name": "Downhill",
     "line": "A glider flies down a landscape made of training error. The lower it gets, the better the name.",
-    "tone": "#7a3360"
+    "tone": "#7a3360",
+    "tag": "updated"
   },
   {
     "n": "6",
@@ -72,8 +73,9 @@
     "n": "10",
     "slug": "flat-planes",
     "name": "Flat planes",
-    "line": "Your name as a row of mesas in the desert. A whole day passes in five minutes.",
-    "tone": "#f79b54"
+    "line": "Your name as mesas in the last minute of sun. The letters learn to stand straight while a small plane circles.",
+    "tone": "#6b3070",
+    "tag": "updated"
   },
   {
     "n": "11",

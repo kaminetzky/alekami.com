@@ -1,12 +1,12 @@
-// Does the network learn the land in time, for many beginnings? Prints how far the corners of the strokes are from their places on the screen.
-//   node learn.mjs seeds steps width height
-import { load } from "./eye.mjs"; load("land", "net");
-export const off = net => net.free.filter(k => net.units[k].kind === "name").map(k => net.off(k));
-export const make = (L, seed) => new Net(L, LAND.country(L), LAND.country(L, Net.dice(seed)), seed);
-export const plan = f => [.008 + .07 * f * f + .02 * f, Math.max(.25, 1.3 - 1.3 * f)];
-if (process.argv[1].endsWith("learn.mjs")) {
-  const [seeds = 6, steps = 400, W = 1440, H = 900] = process.argv.slice(2).map(Number), L = LAND.layout(W, H), ends = [], log = []; let ms = 0;
-  for (let s = 1; s <= seeds; s++) { const net = make(L, s); for (let i = 0; i <= steps; i++) { if (i % (steps / 5) === 0) (log[i / (steps / 5)] ??= []).push(...off(net)); const t = performance.now(); net.step(...plan(i / steps)); ms += performance.now() - t; } ends.push(...off(net)); }
-  const at = (a, q) => [...a].sort((x, y) => x - y)[Math.floor(q * (a.length - 1))].toFixed(1);
-  console.log("corner of a stroke, px, middle/95/worst:", log.map(l => [.5, .95, 1].map(q => at(l, q)).join("/")).join("  "), " above 1.5 px:", ends.filter(v => v > 1.5).length, "of", ends.length, " ms per step", (ms / seeds / steps).toFixed(2));
+// Does the land always learn? node learn.mjs [beginnings per window]       Every window, every stroke: corners off in px at the end of the opening, and after a finger.
+import { load } from "./eye.mjs"; load("land", "light", "view", "net", "school");
+const N = +(process.argv[2] || 6), worst = []; let ms = 0, steps = 0;
+for (const [W, H, left, safe] of [[1440, 900, 84, 0], [390, 844, 16, 0], [844, 390, 74, 59], [360, 640, 15, 0], [2560, 1440, 149, 0], [768, 1024, 31, 0]]) {
+  const L = LAND.layout(W, H, left, safe); let bad = 0, max = 0, badBack = 0, maxBack = 0, rescued = 0;
+  for (let s = 0; s < N; s++) { const S = new SCHOOL.School(L); S.net = new Net(L, LAND.strokes(L), LAND.strokes(L, Net.dice(s + 10)), s + 10);
+    const off = () => S.net.units.map((u, k) => S.net.off(k)), check = S.check; S.check = () => {};
+    const t = performance.now(); while (S.done < SCHOOL.ALL) { S.step(); steps++; } ms += performance.now() - t; let o = off(); bad += o.filter(v => v > 1).length; max = Math.max(max, ...o); if (o.some(v => v > 1)) rescued++;
+    const r = Net.dice(s + 99), high = L.letters.map(() => .15 + .85 * r()); for (let i = 0; i < 180; i++) S.step(high); while (S.back) S.step(); o = off(); badBack += o.filter(v => v > 1).length; maxBack = Math.max(maxBack, ...o); }
+  console.log(`${W}x${H}: opening ${bad} of ${N * 40} strokes more than 1 px off, worst ${max.toFixed(2)} px, ${rescued} of ${N} beginnings need help; after a finger ${badBack}, worst ${maxBack.toFixed(2)} px`);
 }
+console.log((ms / steps).toFixed(3), "ms a step,", SCHOOL.ALL, "steps in", (SCHOOL.ALL * SCHOOL.STEP).toFixed(2), "s");
