@@ -1,6 +1,6 @@
 // The learning: Adam on the temperatures of the layers, until every row of the picture sees the height it should see.
 import { UNIT } from "./scene.js";
-const STEPS = 510, KEEP = 3, PULL = 1.5e3, TEAR = 8;
+const STEPS = 390, KEEP = 3, PULL = 1.5e3;
 export function train(scene, start) {
   const air = scene.air(), n = air.count, w = air.w, g = new Float64Array(n), m = new Float64Array(n), v = new Float64Array(n);
   const { eye, D, slopes, want, rows, forecast } = scene, weight = new Float64Array(rows.length), clip = 15 * D * UNIT, last = rows[rows.length - 1], kept = [];
@@ -23,13 +23,4 @@ export function train(scene, start) {
 export function miss(scene, air) {
   let s = 0; const ray = {}; for (let i = 0; i < scene.rows.length; i++) { air.trace(scene.eye, scene.slopes[i], scene.D, ray); const e = ray.hit ? 25 * scene.D * UNIT : ray.z - scene.want[i]; s += e * e; }
   return Math.sqrt(s / scene.rows.length) / scene.D / UNIT;
-}
-// An air that tears the name apart, but only so far that it can still be read.
-export function torn(scene, random = Math.random) {
-  const air = scene.air(), w = air.w, n = w.length; let best = null, off = 1e9;
-  for (let i = 0; i < 30 && off > .8; i++) {
-    for (let j = 0; j < n; j++) w[j] = scene.spare[j] + (random() - .5) * 2 * scene.amount * Math.min(1, (j + 1) / 6);
-    const e = Math.abs(miss(scene, air.fill()) - TEAR); if (e < off) { off = e; best = Float64Array.from(w); }
-  }
-  return best;
 }

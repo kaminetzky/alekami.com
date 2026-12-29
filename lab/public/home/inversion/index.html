@@ -10,10 +10,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23F2694B' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23FFE39A' d='M4 14.5C4.8 8.6 9.900 4.500 16 4.500S27.200 8.600 28 14.500zM4 16.500h24v2.500H4zM5 21.500h22v2H5z'/%3E%3Cpath fill='%233B1638' d='M0 25.500h32V32H0z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add("js")</script>
-<link rel="modulepreload" href="air.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="letters.js"><link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="colour.js"><link rel="modulepreload" href="school.js"><link rel="modulepreload" href="spare.js">
+<script>
+// The picture writes the name. If a file is missing or something breaks before the first picture, the h1 comes back.
+document.documentElement.classList.add("js");
+addEventListener("error", e => { const c = document.documentElement.classList; if (e.target.tagName !== "LINK" && !c.contains("on")) c.remove("js"); }, true);
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&text=%20ALEXKMINTZYDGHUBalexkmintzydghub&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&display=swap"></noscript>
+<link rel="modulepreload" href="air.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="letters.js"><link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="rows.js"><link rel="modulepreload" href="colour.js"><link rel="modulepreload" href="spare.js"><link rel="modulepreload" href="starts.js">
 <script type="module" src="main.js"></script>
 </head>
 <body>

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { offline, crop, savePNG } from "./offline.mjs";
 import { painter } from "../../../public/home/contrails/draw.js";
-import { view } from "../../../public/home/contrails/plan.js";
+import { CLOSE, view } from "../../../public/home/contrails/plan.js";
 import { scene } from "../../../public/home/contrails/scene.js";
 
 let dice = 0; Math.random = () => (dice += .381) % 1;                  // the same picture every time
@@ -16,7 +16,8 @@ const safe = a.safe ? Object.fromEntries(a.safe.split(",").map((v, i) => ["trbl"
 const o = offline(), p = painter(o.gl), w = Math.round(W * dpr), h = Math.round(H * dpr), v = view(W, H, safe), s = scene(v);
 o.size(w, h); p.size(v, w, h);
 const lines = (a.fly || "").split(" ").filter(Boolean).map(l => { const [t, q] = l.split(":"); return [Number(t), q.split(",").map(Number)]; });
-for (const t of times) { while (lines.length && lines[0][0] <= t) { const [at, q] = lines.shift(); s.fly(q, at); } p.paint(s.at(t), t); o.snap(t); }
+let past = CLOSE; const page = t => { for (; past < t; past += .1) s.at(past); };      // the page plans the next name while the last one flies away
+for (const t of times) { page(t); while (lines.length && lines[0][0] <= t) { const [at, q] = lines.shift(); s.fly(q, at); } p.paint(s.at(t), t); o.snap(t); }
 const r = o.run(), out = a.out || "."; fs.mkdirSync(out, { recursive: true });
 for (const t of times) {
   let q = r[t]; if (a.crop) q = crop(q, ...a.crop.split(",").map(x => Math.round(x * dpr)), Number(a.zoom || 1));

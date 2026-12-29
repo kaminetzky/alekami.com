@@ -2,14 +2,14 @@
    --sky is the same evening as in sky.js, for the time before the first picture and for browsers that cannot draw it. */
 :root {
   --t: env(safe-area-inset-top, 0px); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px);
-  --land: clamp(72px, 11.6vh, 108px); --field: calc(var(--land) + var(--b) * .5); --side: 9vw; color-scheme: dark;
-  --sky: linear-gradient(#1a3c61 0, #284e73 20%, #426887 40%, #6e859a 55%, #9c9aa4 65%, #d0afa6 75%, #ebba9b 85%, #edb28c 90%, #e99b72 95%, #e58a61);
+  --land: clamp(72px, 11.6vh, 160px); --field: calc(var(--land) + var(--b) * .5); --side: calc(50vw - min(40vw, 43vh)); color-scheme: dark;
+  --sky: linear-gradient(#1a3c61 0, #23496e 20%, #345e7f 40%, #527590 55%, #78889d 65%, #b49ea5 75%, #d2aba4 80%, #e9b59b 85%, #f2b288 90%, #ef9b6c 95%, #db7552);
 }
-@supports (height: 1dvh) { :root { --land: clamp(72px, 11.6dvh, 108px); } }
+@supports (height: 1dvh) { :root { --land: clamp(72px, 11.6dvh, 160px); } }
 @media (orientation: portrait) {
   :root {
     --land: clamp(92px, 13.6vh, 138px); --side: 6vw;
-    --sky: linear-gradient(#132e52 0, #19395f 20%, #264f74 40%, #436f8b 55%, #738e9f 65%, #b8a9ac 75%, #dcb8aa 80%, #efc5a6 85%, #f2c298 90%, #f0aa7d 95%, #ea8f62);
+    --sky: linear-gradient(#122c50 0, #18385e 20%, #21496f 40%, #356483 55%, #557c95 65%, #9597a8 75%, #c3a8aa 80%, #e8bba6 85%, #f8be92 90%, #faa972 95%, #e6794e);
   }
 }
 
@@ -24,23 +24,24 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 /* Where the trails cannot be drawn, the name is set in the typeface they were modelled on, in the same place and size. */
 h1 {
-  position: absolute; left: 0; right: 0; top: 38%; margin: 0; translate: 0 -50%; text-align: center; white-space: nowrap; text-transform: uppercase;
-  font-size: min(9.26vw, 19.2vh); font-weight: 300; line-height: 1; letter-spacing: .06em; text-indent: .06em; color: #ffeddc;
+  position: absolute; left: 0; right: 0; top: 36.2%; margin: 0; translate: 0 -50%; text-align: center; white-space: nowrap; text-transform: uppercase;
+  font-size: min(13.1vw, 14.1vh); font-weight: 300; line-height: 1; letter-spacing: .06em; text-indent: .06em; color: #ffeddc;
 }
-@media (orientation: portrait) {
-  h1 { top: 36.3%; font-size: min(14.2vw, 13.3vh); }
-  h1 span { display: block; text-indent: .06em; }
-  h1 span:first-child { font-size: 2.76em; margin-bottom: .055em; }
+h1 span { display: block; text-indent: .06em; }
+h1 span:first-child { font-size: 2.76em; margin-bottom: -.02em; }
+@media (orientation: portrait) { h1 { top: 36.3%; font-size: min(14.2vw, 13.3vh); } h1 span:first-child { margin-bottom: .055em; } }
+@media (orientation: landscape) and (max-height: 559px), (min-aspect-ratio: 9/4) {
+  :root { --side: calc(50vw - min(44vw - (var(--l) + var(--r)) * .44, 100vh)); }
+  h1 { top: 38%; font-size: min(9.7vw - (var(--l) + var(--r)) * .097, 22.2vh); }
+  h1 span, h1 span:first-child { display: inline; font-size: 1em; }
 }
-.sky h1 { opacity: 0; animation: late .6s 4s forwards; }
-.on h1 { animation: none; }
+.sky h1 { opacity: 0; animation: late .4s .8s forwards; }                  /* the opaque canvas covers it as soon as there is a picture */
 @keyframes late { to { opacity: 1; } }
 
 nav {
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--field); padding: 0 var(--side) calc(var(--b) * .5);
-  display: flex; align-items: center; gap: 2em; font-size: clamp(22px, 1.25vw, 30px); background: #0a0f1b;
+  display: flex; align-items: center; justify-content: space-between; font-size: clamp(24px, 1.8vw, 36px); background: #0a0f1b;
 }
-@media (orientation: portrait) { nav { justify-content: space-between; } }
 .on nav { background: none; pointer-events: none; }
 a { position: relative; display: block; line-height: 52px; letter-spacing: .01em; color: #fbeadb; text-decoration: none; pointer-events: auto; }
 a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9px; height: 1px; background: linear-gradient(90deg, #fbd9bf33, #fbd9bf 85%); transform-origin: 0 0; }

@@ -20,7 +20,8 @@
     "slug": "inversion",
     "name": "Inversion",
     "line": "Your name stands on the horizon as a mirage. The air learns to make it whole while the sun sets.",
-    "tone": "#ef6a4c"
+    "tone": "#ef6a4c",
+    "tag": "updated"
   },
   {
     "n": "4",
@@ -59,7 +60,8 @@
     "slug": "contrails",
     "name": "Contrails",
     "line": "Forty airplanes draw your name in the evening sky.",
-    "tone": "#2f5574"
+    "tone": "#2f5574",
+    "tag": "updated"
   },
   {
     "n": "9",

@@ -32,8 +32,8 @@ const ramp = stops => {
 };
 // Degrees above the horizon and the colour there: away from the Sun and toward it, as the page opens and some minutes later.
 const RAMPS = [
-  [[0, "#b4695f"], [2, "#cb7e6d"], [5, "#d99480"], [9, "#d19d95"], [14, "#b0959c"], [20, "#82859a"], [27, "#5a7390"], [36, "#365c80"], [48, "#21466c"], [62, "#16355a"], [78, "#102849"], [90, "#0d2142"]],
-  [[0, "#ea7a4c"], [2, "#f8995f"], [5, "#ffbd86"], [9, "#fbcda3"], [14, "#e5bfac"], [20, "#b5a9ae"], [27, "#7d95a3"], [36, "#4a7690"], [48, "#2b567a"], [62, "#1c3f66"], [78, "#142f54"], [90, "#10274a"]],
+  [[0, "#b4695f"], [2, "#cb7e6d"], [5, "#d99480"], [9, "#c69396"], [14, "#978799"], [20, "#6c7894"], [27, "#4c6a8a"], [36, "#365c80"], [48, "#21466c"], [62, "#16355a"], [78, "#102849"], [90, "#0d2142"]],
+  [[0, "#ea7a4c"], [2, "#f8995f"], [5, "#ffbd86"], [9, "#f6c3a0"], [14, "#cfaeab"], [20, "#8f97a8"], [27, "#5c8299"], [36, "#3a6a87"], [48, "#254f74"], [62, "#1c3f66"], [78, "#142f54"], [90, "#10274a"]],
   [[0, "#935155"], [2, "#aa625f"], [5, "#ba7570"], [9, "#ad7f85"], [14, "#8c7c8c"], [20, "#646c86"], [27, "#435e7e"], [36, "#28496d"], [48, "#173557"], [62, "#0e2747"], [78, "#0a1d39"], [90, "#081731"]],
   [[0, "#d06a45"], [2, "#e88652"], [5, "#f3a877"], [9, "#e6ad8d"], [14, "#c39c96"], [20, "#8d8e9d"], [27, "#567991"], [36, "#2f5f80"], [48, "#1a4468"], [62, "#112f54"], [78, "#0c2242"], [90, "#0a1b38"]],
 ].map(ramp);
@@ -67,8 +67,9 @@ export function noise(n) {
 }
 
 // Two rows of trees made of leaves: red is the near one, green the far one. px is the size of one unit, sock the place to keep free.
+// Every tree has its own dice, so that the wood keeps its shape when the window or the quality changes.
 export function trees(w, h, px, sock) {
-  const out = new Uint8Array(w * h * 2), r = dice(4711), base = h - px;
+  const out = new Uint8Array(w * h * 2), base = h - px; let r;
   const leaf = (x, y, s, c) => {
     const x1 = Math.min(w, x + s + 1), y1 = Math.min(h, y + s + 1);
     for (let j = Math.max(0, Math.floor(y - s - 1)); j < y1; j++) for (let i = Math.max(0, Math.floor(x - s - 1)); i < x1; i++) {
@@ -77,24 +78,26 @@ export function trees(w, h, px, sock) {
     }
   };
   const clump = (x, y, s, c) => {
-    for (let n = 5 + s * s / px; n > 0; n--) {
+    for (let n = 5 + (s / px) ** 2 * 2; n > 0; n--) {
       const a = r() * 6.283, d = Math.sqrt(r()) * s; leaf(x + Math.cos(a) * d, y + Math.sin(a) * d * .8, s * (.16 + .2 * r()) + .2 * px, c);
     }
   };
-  const tree = (x, t, c) => {                                              // t is how high it is
-    const foot = c ? base : h;
+  const tree = (x, t, c, seed) => {                                        // t is how high it is
+    const foot = c ? base : h; r = dice(seed);
     for (let n = 3 + 4 * r(); n > 0; n--) {
       const q = r() - .5; clump(x + q * t * .8, foot - t * (.36 + .42 * r() * (1 - q * q * 2.4)), t * (.15 + .14 * r()), c);
     }
     clump(x, foot - t * .1, t * .18, c);
+    if (!c) for (let i = Math.max(0, Math.floor(x - t * .6)); i < Math.min(w, x + t * .6); i++)       // no light under the near ones
+      for (let j = Math.max(0, Math.floor(h - t * .42 * (1 - ((i - x) / (t * .6)) ** 2))); j < h; j++) out[(j * w + i) * 2] = 255;
   };
   // the far row: a low hedge and trees everywhere
   for (let x = 0; x < w; x++) for (let j = Math.floor(base - (2.4 + Math.sin(x / px / 61 + 1) + .6 * Math.sin(x / px / 23)) * px); j < h; j++) out[(j * w + x) * 2 + 1] = 255;
-  for (let x = 0; x < w; x += (3 + 6 * r()) * px) tree(x, (4 + 5 * r()) * px, 1);
+  let q = dice(4711); for (let x = 0, n = 1; x < w; x += (3 + 6 * q()) * px, n++) tree(x, (4 + 5 * q()) * px, 1, n * 7919);
   // the near ones stand in groups
-  for (let x = -20 * px; x < w + 20 * px; x += (3 + 6 * r()) * px) {
-    const wood = Math.sin(x / px / 97 + 2) + .6 * Math.sin(x / px / 41), t = 5 + (4 + 10 * r()) * Math.min(1, wood + .25);
-    if (wood > .1 && Math.abs(x - sock) > 34 * px) tree(x, t * px, 0);
+  q = dice(1174); for (let x = -20 * px, n = 1; x < w + 20 * px; x += (3 + 6 * q()) * px, n++) {
+    const wood = Math.sin(x / px / 97 + 2) + .6 * Math.sin(x / px / 41), t = 5 + (4 + 10 * q()) * Math.min(1, wood + .25);
+    if (wood > .1 && Math.abs(x - sock) > 34 * px) tree(x, t * px, 0, n * 104729);
   }
   return out;
 }

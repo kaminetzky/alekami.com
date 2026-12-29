@@ -15,51 +15,63 @@ layout(location=0) in vec4 aEnds;          // both ends in the picture
 layout(location=1) in vec4 aSize;          // pixels per metre at both ends, length in metres, how wide the pair looks from here
 layout(location=2) in vec4 aAge;           // age at both ends, ages between which nothing is drawn
 layout(location=3) in vec4 aKind;          // seed, strength, life, wave length
-uniform float uSlim;                       // small letters get thinner trails
-out vec2 vAt, vP; flat out vec4 fSize, fAge, fKind; flat out vec2 fN;
+layout(location=4) in vec4 aGone;          // so many seconds ago somebody flew through both ends and drew the same stroke again
+uniform vec2 uWide;                        // pixels per metre at the name, and how much wider than in the world the trails are
+out vec2 vAt, vP; flat out vec4 fSize, fAge, fKind; flat out vec2 fN, fGone;
 void main(){
   vec2 c = corner(), d = aEnds.zw - aEnds.xy; float L = max(length(d), .01); vec2 u = d / L; fN = vec2(-u.y, u.x);
-  float s = max(aSize.x, aSize.y), wide = aKind.z < 0. ? 3. : s * uSlim * (70. + 5. * sqrt(6. + 7. * max(max(aAge.x, aAge.y), 0.))) + 2., e = 60. * s + 2.;
+  float s = max(aSize.x, aSize.y), wide = aKind.z < 0. ? 3. : max(s, sqrt(s * uWide.x)) * uWide.y * (80. + 8. * sqrt(6. + 7. * max(max(aAge.x, aAge.y), 0.))) + 2., e = aKind.z < 50. ? 1. : 150. * s + 2.;
   float x = mix(-e, L + e, c.x), y = mix(-wide, wide, c.y);
-  vP = aEnds.xy + u * x + fN * y; vAt = vec2(x / L, y); fSize = aSize; fAge = aAge; fKind = aKind; gl_Position = place(vP);
+  vP = aEnds.xy + u * x + fN * y; vAt = vec2(x / L, y); fSize = aSize; fAge = aAge; fKind = aKind; fGone = aGone.xy; gl_Position = place(vP);
 }`, HEAD + `
-in vec2 vAt, vP; flat in vec4 fSize, fAge, fKind; flat in vec2 fN; out vec4 o;
-uniform sampler2D uNoise; uniform vec2 uSun, uSpan; uniform float uPx, uSlim; uniform vec3 uGold, uRose, uShade;
+in vec2 vAt, vP; flat in vec4 fSize, fAge, fKind; flat in vec2 fN, fGone; out vec4 o;
+uniform sampler2D uNoise; uniform vec2 uSun, uSpan, uWide; uniform float uPx; uniform vec3 uGold, uRose, uShade;
 float g(float x, float s){ x /= s; return exp(-.5 * x * x); }
-// How much ice is at m, which is metres along and across. age in seconds, old from 0 to 1, aa is half a pixel in metres.
-float ice(vec2 m, float age, float old, float aa){
-  float seed = fKind.x, pair = fSize.w;
-  if (fKind.z < 50.) { float s = sqrt(9. + aa * aa); return 2.7 / s * (g(m.y - 8. * pair, s) + g(m.y + 8. * pair, s)); }     // dry air: two thin lines
+// How much ice is at m, which is metres along and across. age in seconds, old from 0 to 1, aa is half a pixel in metres. sun says how
+// much of the light comes from across, and lee becomes 0 on the side where it comes from and 1 on the other one.
+float lee;
+float ice(vec2 m, float age, float old, float aa, float sun){
+  float seed = fKind.x, pair = fSize.w; lee = 0.;
+  if (fKind.z < 50.) { float s = sqrt(9. + aa * aa); return 2.7 / s * (g(m.y - 9.7 * pair, s) + g(m.y + 9.7 * pair, s)); }     // dry air: two thin lines
   vec4 n = texture(uNoise, vec2(m.x / 3400., seed));                                                                       // the wind bends it
-  m += ((n.rg - .5) * vec2(120., 70.) + (texture(uNoise, m / 2300. + seed * 3.1).rg - .5) * vec2(12., 60.)) * old;
-  float s = sqrt(6. + 4. * age), sa = sqrt(s * s + aa * aa);
-  float crow = 1. / (1. + exp((80. + 24. * (n.g - .5) - age) / 13.)), puff = smoothstep(70., 120., age);                   // loops, then single puffs
-  float z = abs(fract(m.x / fKind.w + seed * 7.) * 2. - 1.), wave = mix(cos(3.1416 * z), 2.4 * sqrt(1.1 - z * z) - 1.76, crow);
-  float b = mix(9.8, 23.5, 1. - exp(-age / 7.)) * pair, h = b * (1. + crow * wave);                                        // from the engines to the vortices
-  float w = sqrt(b * b * (1. - .3 * puff) + s * s * 1.5 + aa * aa) * (1. + .30 * puff * wave);
-  float d = (g(m.y - h, sa) + g(m.y + h, sa)) * s / sa * mix(1.5, .5, old) * (1. - .8 * puff);
-  d += (g(m.y, w) + .30 * old * g(m.y, w * 2.1)) * mix(.36, .95, old) * (1. + .34 * crow * wave);
-  float lump = texture(uNoise, m / vec2(1500., 1100.) + seed * 5.3, 1.2).b;
-  return d * mix(1., .18 + 1.75 * smoothstep(.2, .85, lump), old * .85);                                                   // thick and thin places
+  m += ((n.rg - .5) * vec2(100., 42.) + (texture(uNoise, m / 2300. + seed * 3.1).rg - .5) * vec2(12., 36.)) * old;
+  float grown = smoothstep(.5, 14., age);
+  vec4 t = texture(uNoise, m / vec2(1700., 900.) + seed * 2.3 + age * .0006), k = texture(uNoise, m / vec2(640., 480.) - seed * 4.1 - age * .0009);     // the wake is turbulent
+  m.y += ((t.b - .5) * 34. + (k.b - .5) * 10.) * grown;
+  float s = sqrt(5. + mix(2., 7., grown) * age), sa = sqrt(s * s + aa * aa);
+  float crow = 1. / (1. + exp((62. + 20. * (n.g - .5) - age) / 9.));                                                       // loops
+  float z = abs(fract(m.x / fKind.w + seed * 7.) * 2. - 1.), wave = cos(3.1416 * z);
+  float b = mix(9.8, 17., 1. - exp(-age / 6.)) * pair, h = b * (1. + .8 * crow * wave);                                    // from the engines to the vortices
+  float w = sqrt(b * b + s * s * 1.5 + aa * aa);
+  float d = (g(m.y - h, sa) + g(m.y + h, sa)) * s / sa * mix(1.35, .55, grown) + g(m.y, w) * mix(.3, .75, grown);
+  // Billows take ice away, but never with a hard edge: that would be torn paper. Away from the light it thins out until the sky shows through.
+  float lump = t.a * .45 + k.a * .42 + texture(uNoise, m / vec2(330., 300.) + seed * 6.7 + age * .0012).a * .13; lee = smoothstep(-1.2, 1.2, -m.y * sun / w);
+  float q = d - .36 * grown * max(.1, 1.45 - 2. * lump), soft = mix(.2, .5, lee) * grown;
+  d = mix(max(0., q), .5 * (q + sqrt(q * q + soft * soft)), smoothstep(0., .5, d)) * mix(1., (.5 + lump) * mix(1.9, .46, lee), grown);
+  return d + .05 * grown * g(m.y, w * 1.9);
 }
 void main(){
   if (fKind.z < 0.) {                                       // the line under a finger
     float a = fKind.y * smoothstep(.55 + .5 / uPx, .55 - .5 / uPx, abs(vAt.y)) * step(0., vAt.x) * step(vAt.x, 1.); o = vec4(uGold, 1.) * a; return;
   }
-  float t = clamp(vAt.x, -.4, 1.4), r = fSize.y / fSize.x, u = t * r / (t * r + 1. - t), age = mix(fAge.x, fAge.y, u);     // u is t in the world
+  float t = clamp(vAt.x, -.8, 1.8), r = fSize.y / fSize.x, u = t * r / (t * r + 1. - t), age = mix(fAge.x, fAge.y, u);     // u is t in the world
   if (age <= 0.) discard;
-  float s = mix(fSize.x, fSize.y, t) * uSlim, aa = .42 / (s * uPx), old = smoothstep(4., 88., age); vec2 m = vec2(u * fSize.z, vAt.y / s);
+  // Near ones are wider and far ones thinner, but only half as much as they would be, so that the strokes of one letter belong together.
+  float s = sqrt(mix(fSize.x, fSize.y, t) * uWide.x) * uWide.y, aa = .42 / (s * uPx), old = smoothstep(6., 108., age); vec2 m = vec2(u * fSize.z, vAt.y / s);
   // It begins about a wing span behind the engines, and it lasts only where the air is moist enough.
   float on = smoothstep(.2, .62, age) * exp(-age / fKind.z) * fKind.y * (1. - smoothstep(fAge.z - .12, fAge.z + .12, age) * smoothstep(fAge.w + .12, fAge.w - .12, age));
   if (fKind.z > 50.) {                                      // both ends of a stroke fray
-    vec4 e = texture(uNoise, m / 500. + fKind.x); float z = 24. + 26. * old;
+    vec4 e = texture(uNoise, m / 500. + fKind.x); float z = 40. + 20. * old;
     on *= smoothstep(-z, z + 8., m.x + (e.r - .5) * 50.) * smoothstep(-z, z + 8., fSize.z - m.x + (e.g - .5) * 50.);
-  }
-  float a = 1. - exp(-1.35 * on * ice(m, age, old, aa) * mix(1.7, .62, smoothstep(0., 80., age)));
-  // The light comes from below the horizon. What lies between here and there takes some of it away.
-  vec2 l = normalize(uSun - vP), q = (vP - uSun) / uSpan; float w = 10. + 2.2 * sqrt(6. + 4.2 * age);
-  float dark = ice(m + vec2(l.x * fN.y - l.y * fN.x, dot(fN, l)) * w, age, old, aa);
-  o = vec4(mix(uShade, mix(uRose, uGold, exp(-dot(q, q))), exp(-dark * mix(.25, 1.1, old))), 1.) * a;
+    on *= 1. - smoothstep(.02, .65, mix(fGone.x, fGone.y, u));
+  } else on = fKind.y * smoothstep(.14, .22, age) * exp(-(age - .2) / fKind.z);     // where it is dry the ice is gone after some wing spans
+  if (on < .002) discard;
+  vec2 l = normalize(uSun - vP), q = (vP - uSun) / uSpan; float sun = dot(fN, l), a = 1. - exp(-1.5 * on * ice(m, age, old, aa, sun)), far = lee;
+  // The light comes from below the horizon. What lies between here and there takes some of it away: at first the other stream, later the
+  // whole width of the cloud, softly, and its billows a little more.
+  float w = 9. + 1.6 * sqrt(6. + 4.2 * age), grown = smoothstep(1., 14., age), dark = ice(m + vec2(l.x * fN.y - l.y * fN.x, sun) * w, age, old, aa + 10. * grown, sun);
+  dark = mix(dark * mix(.25, 1.15, smoothstep(0., 24., age)), 1.05 * far + .55 * max(0., dark - .35), grown);
+  o = vec4(mix(uShade, mix(uRose, uGold, exp(-dot(q, q))), exp(-dark)), 1.) * a;
 }`];
 
 // A twin engined airliner from below, flat, in metres. Sampled 16 times per pixel, because its wings are thinner than one.
@@ -115,9 +127,12 @@ void main(){
   o = vec4(vec3(.075, .085, .14) * l * (1. - k) + orange * k, l + k - l * k);
 }`];
 
-// The whole picture: sky, thin cirrus, the air layer, land, and the way from linear light to the screen.
-export const FULL = [HEAD + `void main(){ gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }`, HEAD + `
-uniform sampler2D uAir, uRamp, uNoise, uLand; uniform vec2 uRes, uMid, uAz; uniform vec3 uCam, uGround; out vec4 o;
+// The sky with thin cirrus. It changes so slowly that it is painted only now and then, small and into a texture of its own, as the
+// root of the light, because ten bits are too few for the light itself.
+const ALL = HEAD + `void main(){ gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }`;
+const DITHER = `float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))) + fract(52.9829189 * fract(dot(p.yx + 17.3, vec2(.06711056, .00583715)))) - 1.; }`;
+export const SKY = [ALL, HEAD + `
+uniform sampler2D uRamp, uNoise; uniform vec2 uRes, uMid, uAz, uSize; uniform vec3 uCam; out vec4 o; ${DITHER}
 vec3 sky(vec3 d){                                           // the table holds height across, toward the Sun or away from it down
   float e = asin(clamp(d.y, 0., 1.)), w = exp(-(1. - dot(normalize(d.xz + 1e-5), uAz)) * 2.6);
   return texture(uRamp, vec2(sqrt(e / 1.5708) * (255. / 256.) + .5 / 256., .25 + .5 * w)).rgb;
@@ -129,17 +144,33 @@ vec3 cirrus(vec3 c, vec3 d){
   float a = smoothstep(.40, .80, n * .62 + m * .38) * smoothstep(.0, .06, d.y) * smoothstep(.42, .10, d.y);
   return mix(c, vec3(1.04, .62, .44) * (.50 + .5 * dot(c, vec3(.3, .5, .2))), a * .55);
 }
-float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 void main(){
-  vec2 p = gl_FragCoord.xy / vec2(textureSize(uAir, 0)); p = vec2(p.x, 1. - p.y) * uRes; vec2 q = (p - uMid) / uCam.x;
-  vec3 d = normalize(vec3(q.x, -q.y * uCam.y + uCam.z, uCam.y + q.y * uCam.z)), c = cirrus(sky(d), d);
+  vec2 p = gl_FragCoord.xy / uSize; p = vec2(p.x, 1. - p.y) * uRes; vec2 q = (p - uMid) / uCam.x;
+  vec3 d = normalize(vec3(q.x, -q.y * uCam.y + uCam.z, uCam.y + q.y * uCam.z));
+  o = vec4(sqrt(cirrus(sky(d), d) / 1.2) + noise(gl_FragCoord.xy) / 1023., 1.);
+}`];
+
+// The whole picture: sky, the air layer, land, and the way from linear light to the screen.
+export const FULL = [ALL, HEAD + `
+uniform sampler2D uAir, uSky, uNoise, uLand; uniform vec2 uRes, uSize; uniform vec4 uGround; uniform vec3 uGlow; out vec4 o; ${DITHER}
+void main(){
+  vec2 p = gl_FragCoord.xy / uSize; vec3 c = texture(uSky, p).rgb; c *= c * 1.2; p = vec2(p.x, 1. - p.y) * uRes;
   vec4 air = texelFetch(uAir, ivec2(gl_FragCoord.xy), 0); c = c * (1. - air.a) + air.rgb;
-  // the far trees in the haze, then the near ones and the field, which still has some light close to the horizon
-  float y = (p.y - uGround.x) / uGround.y, down = (p.y - uGround.z) / (uRes.y - uGround.z);
-  vec2 land = y < 1. ? texture(uLand, vec2(p.x / uRes.x, y)).rg : vec2(1.);
-  vec3 field = mix(vec3(.0072, .0098, .020), vec3(.0030, .0046, .0110), clamp(down, 0., 1.)) + vec3(.030, .021, .022) * exp(-max(down, 0.) * 13.) * step(0., down);
-  c = mix(mix(c, mix(c, vec3(.040, .036, .058), .62), land.g), field, land.r);
+  // The land is not a ruler: it rises and falls by a few pixels. uGround: where the trees begin, how high they are, the horizon, one unit.
+  float u = uGround.w, x = p.x / uRes.x, down = p.y - uGround.z + u * (1.7 * sin(x * 4.3 + .4) + .8 * sin(x * 11. + 2.)), y = 1. + (down - 1.) / uGround.y;
+  if (y > 0.) {
+    float soil = clamp(down * uSize.x / uRes.x + .5, 0., 1.); vec2 land = mix(texture(uLand, vec2(x, min(y, 1.))).rg, vec2(1.), soil);     // no stairs on the slope
+    float glow = exp(-pow((p.x - uGlow.x) / uGlow.y, 2.)), d = max(down, 0.) / u;
+    // the far trees in the haze, then the near ones and the field: dark, with the last light of the sky grazing the grass
+    float grass = texture(uNoise, vec2(p.x / u / 700., d * .031)).b * .7 + texture(uNoise, vec2(p.x / u / 90., d * .13)).a * .5;
+    vec3 field = mix(vec3(.0072, .0094, .019), vec3(.0030, .0046, .0110), clamp(d / 90., 0., 1.));
+    field += soil * grass * (vec3(.036, .021, .021) * exp(-d / 9.) + glow * vec3(.150, .058, .030) * (exp(-d / 13.) + .25 * exp(-d / 40.))) * uGlow.z;
+    c = mix(mix(c, mix(c, vec3(.040, .036, .058), .62), land.g), field, land.r);
+    // a breath of mist on the field, which takes the feet of the trees away
+    float mist = exp(-pow((down + 1.5 * u) / (5.5 * u), 2.)) * (.10 + .30 * glow) * (.4 + 1.1 * texture(uNoise, vec2(p.x / u / 1100., .37)).b);
+    c = mix(c, mix(vec3(.24, .13, .13), vec3(.80, .36, .17), glow) * uGlow.z, mist);
+  }
   c = mix(c, .8 + .2 * (1. - exp(-(c - .8) * 5.)), step(.8, c));                                                           // a soft shoulder
   c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
-  o = vec4(c + (noise(gl_FragCoord.xy) + noise(gl_FragCoord.yx + 17.3) - 1.) / 255., 1.);                                  // noise against bands
+  o = vec4(c + noise(gl_FragCoord.xy) / 255., 1.);                                                                        // noise against bands
 }`];

@@ -1,8 +1,9 @@
 // What is in the picture at a given moment.
-import { CLOSE, PERIOD, SUN, round, visitor } from "./plan.js";
+import { CLOSE, PERIOD, SPEED, SUN, place, planning, visitor } from "./plan.js";
 
 const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-const DEG = Math.PI / 180, LEAD = 26;                                        // so many seconds before a name closes its flights come into view
+const DEG = Math.PI / 180;
+export const LEAD = 64;                                                      // so many seconds before a name closes its flights are in the air, all of them out of sight
 
 // The evening of 10 December 2024 at 40 degrees north: how far right of the Sun, how high, magnitude, and how warm the light is.
 // The first one is Venus. A planet does not twinkle.
@@ -14,8 +15,13 @@ const STARS = [
 
 // hands holds the lines that are being drawn right now, one for every finger: x and y of both ends
 export function scene(v, hands = new Map()) {
-  const [bx, by, bw, bh] = v.box, cx = bx + bw / 2, cy = by + bh / 2, low = v.hor - 26, mine = [], rounds = new Map();
-  const name = n => rounds.get(n) ?? rounds.set(n, round(v, n)).get(n);
+  const [bx, by, bw, bh] = v.box, cx = bx + bw / 2, cy = by + bh / 2, low = v.hor - 26, mine = [], names = new Map();
+  // The forty flights of a name. They are planned ahead, two milliseconds in every picture, so that no picture is late.
+  const plan = (n, care, ms) => {
+    const q = names.get(n) ?? names.set(n, { steps: planning(v, n, care) }).get(n), end = performance.now() + ms;
+    while (!q.all) { const { done, value } = q.steps.next(); if (done) q.all = value; else if (performance.now() > end) break; }
+    return q.all;
+  };
 
   // Stars that would stand inside the name are left out.
   const stars = STARS.map(q => ({ ...q, p: v.far(q.az, q.el) })).filter(({ p }) => p && p[0] > -9 && p[0] < v.W + 9 && p[1] > -9 && p[1] < v.hor
@@ -26,7 +32,7 @@ export function scene(v, hands = new Map()) {
   const blow = t => {
     const knots = 7 + 1.9 * Math.sin(t * .41) + 1.1 * Math.sin(t * .93 + 2); let x = sock.x + .1 * m, y = sock.top + .32 * m;
     for (let i = 0; i < 9; i++) {
-      const hang = (1 - knots / 15) * 1.25 + i * .05 + .011 * i * Math.sin(t * 3.3 - i * .8);
+      const hang = ((1 - knots / 15) * 1.25 + i * .05) * Math.min(1, (i + .15) / 2.4) + .011 * i * Math.sin(t * 3.3 - i * .8);      // a frame holds the ring at the mast upright, only the cloth behind it droops
       sock.cloth.set([x, y], i * 2); x += Math.cos(hang) * .3 * m; y += Math.sin(hang) * .3 * m;
     }
   };
@@ -36,7 +42,7 @@ export function scene(v, hands = new Map()) {
 
   const s = {
     flights: [], stars: [], lines: [], sock, mine, dusk: 0,
-    keep(list) { for (const q of list) { q.line = null; send(q); } },
+    keep(list) { for (const q of list) send(q); },
     busy: t => hands.size > 0 || mine.some(q => t < q.f.t1 + 2),
     // An aircraft for a line that somebody drew. For people who do not want motion the trail is simply there.
     fly([x0, y0, x1, y1], t, there) {
@@ -45,23 +51,28 @@ export function scene(v, hands = new Map()) {
         const w = v.cap * 2.4 * (x0 < v.W / 2 ? 1 : -1); x1 = x0 + w; y1 = y0 - Math.abs(w) * (.15 + .3 * Math.random());
       }
       const p = [x0, Math.min(y0, low), x1, Math.min(y1, low)];
-      const q = send({ line: p, p: p.map((c, i) => (c - (i % 2 ? cy : cx)) / v.cap), start: t + .3, seed: Math.floor(Math.random() * 997) });
-      if (there) { const d = t - 3 - q.f.t1; q.line = null; q.start += d; q.f.t0 += d; q.f.t1 += d; }
+      if (Math.hypot(p[2] - p[0], p[3] - p[1]) < 24) return;               // drawn on the ground
+      const q = send({ p: p.map((c, i) => (c - (i % 2 ? cy : cx)) / v.cap), start: t + .15, seed: Math.floor(Math.random() * 997) });
+      if (there) { const d = t - 3 - q.f.t1; q.start += d; q.f.t0 += d; q.f.t1 += d; }
     },
     at(t) {
       s.flights.length = s.stars.length = s.lines.length = 0;
       s.dusk = 1 - Math.exp(-t / 260);                                     // night falls slowly and never quite
       // The name that is being written, or was written last, and the one before, where every line gives way to the one that replaces it.
-      const n = Math.max(0, Math.floor((t - CLOSE + LEAD) / PERIOD)), c = CLOSE + n * PERIOD, fresh = name(n), show = smooth(c - LEAD, c - LEAD + 4, t);
-      name(n - 1).forEach((f, i) => s.flights.push({ f, fade: (1 - .8 * smooth(fresh[i].t0, fresh[i].t1 + .5, t)) * (1 - smooth(c - 2, c + 5, t)), show: 1, flare: 0 }));
-      for (const f of fresh) s.flights.push({ f, fade: 1, show, flare: 0 });
-      for (const k of rounds.keys()) if (k < n - 1) rounds.delete(k);
+      const n = Math.max(0, Math.floor((t - CLOSE + LEAD) / PERIOD)), c = CLOSE + n * PERIOD, fresh = plan(n, 1, 1e4);
+      // The very first picture shows a name that is not so old yet, because first impressions count.
+      const young = n ? 0 : 26;
+      if (t < c + 3) plan(n - 1, t > c - PERIOD + 30 ? 0 : 1, 1e4).forEach((f, i) => s.flights.push({ f: young ? { ...f, t0: f.t0 + young, t1: f.t1 + young } : f, over: fresh[i], fade: 1, show: 1, flare: 0 }));
+      for (const f of fresh) s.flights.push({ f, fade: 1, show: 1, flare: f.last ? Math.exp(-(((t - f.t1 - .15) / .3) ** 2)) : 0 });
+      if (t > c + 1) plan(n + 1, 2, 2);
+      for (const k of names.keys()) if (k < n - 1) names.delete(k);
       for (const h of hands.values()) if (Math.hypot(h[2] - h[0], h[3] - h[1]) > 8) s.lines.push([h[0], Math.min(h[1], low), h[2], Math.min(h[3], low), .5]);
       for (let i = mine.length - 1; i >= 0; i--) {
-        const { f, start, line } = mine[i], age = t - f.t1, next = mine[i + 12], crowd = next ? 1 - smooth(0, 3, t - next.start) : 1;     // twelve are enough
+        const { f, start } = mine[i], age = t - f.t1, next = mine[i + 12], crowd = next ? 1 - smooth(0, 3, t - next.start) : 1;     // twelve are enough
         if (age > 45 || !crowd) { mine.splice(i, 1); continue; }
         s.flights.push({ f, fade: (1 - smooth(20, 34, age)) * crowd, show: smooth(start - .3, start + .2, t), flare: Math.exp(-(((t - start - .1) / .45) ** 2)) });
-        if (line && t < start + 1.6) s.lines.push([...line, .5 * (1 - smooth(-.1, 1.6, t - start))]);
+        // The line stays in front of the aircraft, faint, until it has flown it.
+        if (age < 0) s.lines.push([Math.max(0, t - f.t0) * SPEED, f.len].flatMap(d => v.see(...place(f, d)).slice(0, 2)).concat(.16 + .34 * (1 - smooth(-.1, 1.6, t - start))));
       }
       s.flights.sort((a, b) => b.f.high - a.f.high);                             // the lower trail passes in front, so it is painted later
       for (const { p, el, light, warm, i } of stars) {

@@ -1,34 +1,44 @@
 /* Big Shoulders is a letter made for Chicago's skyline: tall, narrow, straight sided, like the one drawn for the name. */
-:root { --link: #FFD9A0; --ink: #481A39; --top: #DE5366; --margin: max(6.1vw, env(safe-area-inset-left) + 12px, env(safe-area-inset-right) + 12px); --shore: 70vh; --k: 1; }
+:root { --link: #FFD9A0; --ink: #481A39; --top: #DE5366; --margin: max(6.1vw, env(safe-area-inset-left) + 12px, env(safe-area-inset-right) + 12px); --shore: 70vh; --word: min(2.917vw, 5.367vh); }
+/* The picture measures the margin and the size of the links. Without it nobody does, so old values may not stay when the window changes. */
+:root:not(.js) { --margin: max(6.1vw, env(safe-area-inset-left) + 12px, env(safe-area-inset-right) + 12px) !important; --word: min(2.917vw, 5.367vh) !important; }
+/* Until it is here, or without it: the narrowest heavy face the device owns. */
+@font-face { font-family: "Narrow"; font-weight: 100 900; src: local("DINCondensed-Bold"), local("DIN Condensed Bold"), local("HelveticaNeue-CondensedBlack"), local("AvenirNextCondensed-Heavy"), local("RobotoCondensed-Bold"), local("Roboto Condensed Bold"), local("ArialNarrow-Bold"), local("Arial Narrow Bold"), local("Impact"); }
+/* A device that owns none of them: an ordinary heavy face, made as small as it takes for the name to fit. */
+@font-face { font-family: "Wide"; font-weight: 100 900; size-adjust: 68%; src: local("Arial-BoldMT"), local("Arial Bold"), local("LiberationSans-Bold"), local("Liberation Sans Bold"), local("NotoSans-Bold"), local("Noto Sans Bold"), local("Ubuntu-Bold"), local("Ubuntu Bold"), local("DejaVuSans-Bold"), local("DejaVu Sans Bold"); }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); -webkit-text-size-adjust: 100%; }
 /* What is there before the first picture, and all there is without WebGL or scripts: the same sky, the same sea. */
 body { position: fixed; inset: 0; height: 100vh; height: 100dvh; background: linear-gradient(#DE5366, #F2694B 42%, #F67C4E 70%, #57203F 70%, #481A39); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; touch-action: none; cursor: ns-resize; }
 .js canvas { display: block; }
-h1, a { font-family: "Big Shoulders Display", "League Gothic", "Oswald", "Avenir Next Condensed", "Helvetica Neue Condensed Bold", "Arial Narrow", Impact, sans-serif; font-weight: 800; text-transform: uppercase; }
-h1 { position: absolute; left: var(--margin); right: var(--margin); bottom: 30%; font-size: min(15.6vw, 34vh); line-height: .8; color: #3B1638; }
-.js h1 { left: 0; right: auto; bottom: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); font-size: 16px; }
+h1, a { font-family: "Big Shoulders Display", "Narrow", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", Impact, "Wide", sans-serif; font-weight: 800; text-transform: uppercase; }
+h1 { position: absolute; left: var(--margin); right: var(--margin); bottom: 30%; font-size: min(13.6vw, 34vh); line-height: .76; color: #3B1638; }
+/* The picture writes the name. Should the scripts be slow to arrive, the plain one waits for them. */
+.js:not(.on) h1 { opacity: 0; animation: late .25s .75s forwards; }
+@keyframes late { to { opacity: 1; } }
+.js.on h1 { left: 0; right: auto; bottom: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); font-size: 16px; }
 #safe { position: absolute; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 
 /* The links lie on the open water, on the side where the sun is not. */
-nav { position: absolute; right: calc(var(--margin) - .35em); bottom: calc(max(7.5vh, env(safe-area-inset-bottom) + 10px)); display: flex; gap: .5em; font-size: clamp(26px, calc(var(--k, 1) * 42px), 76px); pointer-events: none; }
-a { position: relative; pointer-events: auto; display: block; padding: .36em .35em .5em; min-height: 44px; line-height: 1; letter-spacing: .012em; color: var(--link); text-decoration: none; outline: 0; }
+nav { position: absolute; right: calc(var(--margin) - .35em); bottom: calc(max(7.5vh, env(safe-area-inset-bottom) + 10px)); display: flex; gap: .5em; font-size: clamp(26px, var(--word), 76px); pointer-events: none; }
+a { position: relative; pointer-events: auto; white-space: nowrap; display: block; padding: .36em .35em .5em; min-height: 44px; line-height: 1; letter-spacing: .012em; color: var(--link); text-decoration: none; outline: 0; }
 /* The line under the word is its own waterline. */
 a::before { content: ""; position: absolute; left: .35em; right: .35em; bottom: .3em; height: max(2px, .07em); background: currentColor; }
 /* Hovered, the word is seen a second time below it, upside down and trembling. */
-a::after { content: "LinkedIn"; position: absolute; left: .35em; top: calc(100% - .28em); line-height: .74; padding-top: .1em; color: var(--link); transform-origin: 0 0; opacity: 0; transform: scaleY(-.1) translateY(-100%); transition: transform .5s cubic-bezier(.2, .8, .3, 1), opacity .25s; clip-path: inset(34% 0 0); pointer-events: none; }
-a + a::after { content: "GitHub"; }
-a:focus-visible { outline: 3px solid var(--link); outline-offset: 0; }
+a::after { content: "LinkedIn"; content: "LinkedIn" / ""; position: absolute; left: .35em; top: calc(100% - .28em); line-height: .74; padding-top: .1em; color: var(--link); transform-origin: 0 0; opacity: 0; transform: scaleY(-.1) translateY(-100%); transition: transform .5s cubic-bezier(.2, .8, .3, 1), opacity .25s; clip-path: inset(34% 0 0); pointer-events: none; }
+a + a::after { content: "GitHub"; content: "GitHub" / ""; }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: .2em; }
 @media (hover: hover) { a:hover::after { opacity: .55; transform: scaleY(-.72) translateY(-100%); animation: tremble 1.7s .5s ease-in-out infinite; } }
 a:focus-visible::after { opacity: .55; transform: scaleY(-.72) translateY(-100%); }
 @keyframes tremble { 0%, 100% { transform: scaleY(-.72) translateY(-100%); } 22% { transform: scaleY(-.62) translateY(-100%); } 41% { transform: scaleY(-.76) translateY(-100%); } 63% { transform: scaleY(-.66) translateY(-100%); } 80% { transform: scaleY(-.78) translateY(-100%); } }
 
 /* Upright, the path of light runs down the middle and the two words stand on either side of it. */
-@media (max-aspect-ratio: 799/1000) {
-  :root { --margin: 4.1vw; }
-  h1 { font-size: min(27vw, 20vh); line-height: .86; }
-  nav { left: calc(var(--margin) - .3em); right: calc(var(--margin) - .3em); bottom: max(6.5vh, env(safe-area-inset-bottom) + 14px); justify-content: space-between; font-size: clamp(28px, calc(var(--k, 1) * 42px), 60px); }
+@media (max-aspect-ratio: 859/1000) {
+  :root { --margin: 4.1vw; --word: min(8.82vw, 4.483vh); } :root:not(.js) { --margin: 4.1vw !important; --word: min(8.82vw, 4.483vh) !important; }
+  /* KAMINETZKY is 4.4 em wide in Big Shoulders and up to 5.3 in the faces that may stand in for it. */
+  h1 { font-size: min(17vw, 20vh); line-height: .86; }
+  nav { left: calc(var(--margin) - .3em); right: calc(var(--margin) - .3em); bottom: max(6.5vh, env(safe-area-inset-bottom) + 14px); justify-content: space-between; font-size: clamp(28px, var(--word), 60px); }
   a { padding-left: .3em; padding-right: .3em; } a::before { left: .3em; right: .3em; } a::after { left: .3em; }
 }
 .edge { display: none; }
