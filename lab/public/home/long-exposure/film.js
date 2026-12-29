@@ -11,13 +11,13 @@ const HEAD = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform vec4 uView;   // the window: width, height, horizon, waterline of the near things
-uniform vec4 uPix;    // pixels to one CSS pixel here; height of the screen in pixels, 0 inside the camera; height of the light pictures; shutter
+uniform vec4 uPix;    // pixels to one CSS pixel here; height of the screen in pixels, 0 inside the camera; height of the light pictures; how much of the light on the film is left
 uniform vec4 uMetre;  // end of the jetty, pixels to a metre, height of the sky, how much bigger the drone is drawn
 uniform vec4 uLamp;   // the lamp as it burns now: x, y, power, size
 uniform vec4 uDrone;  // x and y in metres, lean, how fast the propellers turn
 uniform vec4 uBody;   // how much of the drone can be seen, where the picture darkens for the caption, light that the planks have had: how much, where
 uniform sampler2D uLight, uSkirt, uHalo, uWide, uDusk, uShore, uNoise;
-uniform vec2 uRidge;
+uniform vec3 uRidge;   // first row and height of the far shore; the shutter
 out vec4 o;
 vec2 here() { return vec2(gl_FragCoord.x, uPix.y > 0. ? uPix.y - gl_FragCoord.y : gl_FragCoord.y) / uPix.x; }
 vec3 air(vec2 p) {
@@ -26,7 +26,7 @@ vec3 air(vec2 p) {
 }
 vec4 develop(vec3 c, vec2 p) {
   vec2 v = p / uView.xy - .5;
-  vec3 e = pow(max(c, 0.) * (1. - ${f(K.corner * 2)} * dot(v, v)) * uPix.w, vec3(${f(K.gamma)})), t = e / (e + ${f(K.mid ** K.gamma)});
+  vec3 e = pow(max(c, 0.) * (1. - ${f(K.corner * 2)} * dot(v, v)) * uRidge.z, vec3(${f(K.gamma)})), t = e / (e + ${f(K.mid ** K.gamma)});
   vec4 n = texelFetch(uNoise, ivec2(gl_FragCoord.xy) & 255, 0);
   vec3 s = mix(t * 12.92, 1.055 * pow(t, vec3(.4166667)) - .055, step(.0031308, t));
   return vec4(s + (n.r - .5) * ${f(8 * 1.4 * K.grain)} * sqrt(t * (1. - t)) + (n.g + n.b - 1.) / 255., 1.);
@@ -35,8 +35,8 @@ vec3 lamplight(vec2 p) {
   vec2 q = p / vec2(uView.x, uPix.z); if (q.y > 1.) return vec3(0);
   vec2 d = p - uLamp.xy; float r = dot(d, d) / (uLamp.w * uLamp.w);
   float edge = smoothstep(1., .93, q.y);
-  return (${v3(K.core)} * (texture(uLight, q).a + uLamp.z * exp(-r)) + ${v3(K.skirt)} * (${f(K.glow[0])} * texture(uSkirt, q).a + uLamp.z * .2 * exp(-r * .16)) + ${v3(K.halo)} * ${f(K.glow[1])} * texture(uHalo, q).a
-    + ${v3(K.wide)} * (${f(K.glow[2])} * texture(uWide, q).a + uLamp.z * .035 / (1. + r * .02))) * edge;
+  return (${v3(K.core)} * (uPix.w * texture(uLight, q).a + uLamp.z * exp(-r)) + ${v3(K.skirt)} * (${f(K.glow[0])} * uPix.w * texture(uSkirt, q).a + uLamp.z * .2 * exp(-r * .16)) + ${v3(K.halo)} * ${f(K.glow[1])} * uPix.w * texture(uHalo, q).a
+    + ${v3(K.wide)} * (${f(K.glow[2])} * uPix.w * texture(uWide, q).a + uLamp.z * .035 / (1. + r * .02))) * edge;
 }
 float box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
 float bar(vec2 p, vec2 a, vec2 b) { p -= a; b -= a; return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)); }
@@ -47,10 +47,10 @@ float jetty(vec2 m) {
   return min(d, box(vec2(x, m.y - top * .5), vec2(.062, top * .5)) - .008);
 }
 // The drone from the side: body, arms, motors, legs, and propellers that blur when they turn.
-float drone(vec2 m) {
+float drone(vec2 m, float soft) {
   vec2 d = m - uDrone.xy; float c = cos(uDrone.z), s = sin(uDrone.z); d = vec2(d.x * c + d.y * s, d.y * c - d.x * s) / uMetre.w;
   if (dot(d, d) > .16) return 0.;
-  vec2 q = vec2(abs(d.x), d.y); float px = uMetre.y * uMetre.w * uPix.x;
+  vec2 q = vec2(abs(d.x), d.y); float px = uMetre.y * uMetre.w * uPix.x / soft;
   float a = min(box(q - vec2(0., .083), vec2(.05, .014)) - .016, bar(q, vec2(.05, .088), vec2(.172, .102)) - .0095);
   a = min(a, box(q - vec2(.172, .114), vec2(.011, .016)) - .006);
   a = min(a, min(bar(q, vec2(.04, .07), vec2(.078, -.068)), bar(q, vec2(.042, -.068), vec2(.108, -.068))) - .0075);
@@ -66,7 +66,7 @@ vec3 things(vec2 p, vec3 c, float gap) {
     float edge = smoothstep(.03, .0, abs(m.y - ${f(DECK)})) * step(m.x, 0.);
     c = mix(c, ${v3(K.land)} + edge * (air(vec2(p.x, uView.z - 30.)) * .10 + ${v3(K.core)} * gap * (uLamp.z * .012 / (a * a + .012 + pow(max(0., uDrone.y - ${f(DECK)}), 2.)) + uBody.z * .02 / ((m.x - uBody.w) * (m.x - uBody.w) + .03))), k);
   }
-  if (uBody.x > 0.) { vec2 d = m - uDrone.xy; c = mix(c, ${v3(K.land)} + ${v3(K.core)} * uLamp.z * .09 / (1. + dot(d, d) * 180.), drone(m)); }
+  if (uBody.x > 0.) { vec2 d = m - uDrone.xy; c = mix(c, ${v3(K.land)} + ${v3(K.core)} * uLamp.z * .09 / (1. + dot(d, d) * 180.), drone(m, 1.)); }
   return c;
 }
 `;
@@ -76,13 +76,13 @@ const SCENE = HEAD + `
 uniform float uMirror;
 void main() {
   vec2 p = here(); float e = (uView.z - p.y) / uMetre.z;
-  vec4 q = texture(uLight, p / vec2(uView.x, uPix.z)); vec3 a = air(p), c = a + q.rgb * smoothstep(0., .22, e);
+  vec4 q = texture(uLight, p / vec2(uView.x, uPix.z)); vec3 a = air(p), c = a + uPix.w * q.rgb * smoothstep(0., .22, e);
   vec2 m = texture(uShore, vec2(p.x / uView.x, (p.y - uRidge.x) / uRidge.y)).rg;
   c = mix(c, a * ${f(K.haze[0])} + ${v3(K.hill)}, m.g); c = mix(c, ${v3(K.land)}, m.r);
   if (uMirror > .5) {
     vec2 h = p / vec2(uView.x, uPix.z), t = .55 / vec2(uView.x, uPix.z), d = p - uLamp.xy; float r = dot(d, d) / (uLamp.w * uLamp.w);
     float near = .25 * (texture(uLight, h + t).a + texture(uLight, h - t).a + texture(uLight, h + t * vec2(1, -1)).a + texture(uLight, h - t * vec2(1, -1)).a);
-    o = vec4(c, near + ${f(K.glow[1])} * texture(uHalo, h).a + ${f(K.glow[2])} * texture(uWide, h).a + uLamp.z * (exp(-r) + .06 / (1. + r * .04))); return;
+    o = vec4(c, uPix.w * (near + ${f(K.glow[1])} * texture(uHalo, h).a + ${f(K.glow[2])} * texture(uWide, h).a) + uLamp.z * (exp(-r) + .06 / (1. + r * .04))); return;
   }
   o = develop(things(p, c, 1.) + lamplight(p), p);
 }`;
@@ -98,7 +98,7 @@ void main() {
   vec2 p = here(); float h = max(p.y - uView.z, .25), d = uLake.x / h, F = uLake.y, X = (p.x - uView.x * .5) / F * d, foot = d / h, sinT = h / length(vec2(F, h));
   vec2 s = vec2(0); float lost = 0., g = uLake.w * (.35 + 1.5 * smoothstep(.35, .75, gust(vec2(X * .06 + 40. + uLake.z * .012, d * .22 + 7.))) * smoothstep(.3, .7, gust(vec2(X * .021 + 3., d * .05 + 70. + uLake.z * .006))));
   for (int i = 0; i < ${WAVES}; i++) {
-    vec4 w = uWave[i]; float k = length(w.xy), n = foot * k * .159, a = d / F * k * .477, v = exp(-2.2 * n * n - .6 * a * a);
+    vec4 w = uWave[i]; float k = length(w.xy), n = foot * k * .159, a = d / F * k * .477, q = 2.2 * n * n + .6 * a * a; if (q > 6.) { lost += w.w * w.w * .5; continue; } float v = exp(-q);
     s += w.xy / k * (w.w * v * cos(w.x * X + w.y * d + w.z)); lost += w.w * w.w * .5 * (1. - v * v);
   }
   s *= g; float rough = sqrt(lost) * g + ${f(K.micro)};
@@ -107,19 +107,20 @@ void main() {
     s += q / r * uRing.w * (sin((r - R) * 13.) * exp(-y * y) + .7 * sin((r - R * .55) * 19.) * exp(-z * z)) / sqrt(.4 + r);
   }
   float dy = 2. * F * s.y, dx = 2.4 * F * s.x * sinT, spread = 2. * F * rough, jit = texelFetch(uNoise, ivec2(gl_FragCoord.xy) & 255, 0).b - .5;
-  vec3 c = vec3(0); float near = 0., dark = 0., sum = 0.; vec2 full = vec2(uView.x, uPix.z);
+  vec3 c = vec3(0); float near = 0., dark = 0., sum = 0., lod = max(0., log2(spread * .42) - .5); vec2 full = vec2(uView.x, uPix.z);
   for (int k = 0; k < ${TAPS}; k++) {
     float t = (float(k) - ${f((TAPS - 1) / 2)} + jit) * ${f(2.1 / ((TAPS - 1) / 2))}, w = exp(-.5 * t * t), off = dy + t * spread, y = uView.z - h + off, n = 2. * uView.w - p.y + off;
     if (y > uView.z - .7) y = 2. * uView.z - 1.4 - y;
-    c += w * texture(uSky, vec2(p.x + dx, max(y, .5)) / full).rgb; sum += w;
-    if (n < uView.w && n > 0.) near += w * texture(uSky, vec2(p.x + dx, n) / full).a;
+    c += w * textureLod(uSky, vec2(p.x + dx, max(y, .5)) / full, lod).rgb; sum += w;
+    if (n < uView.w && n > 0.) near += w * textureLod(uSky, vec2(p.x + dx, n) / full, lod).a;
   }
   c /= sum; near /= sum;
-  // The jetty and the drone in the water: they are close, so a few samples are enough.
-  for (int k = -1; k <= 1; k++) { vec2 m = metres(vec2(p.x + dx, 2. * uView.w - p.y + dy + float(k) * spread * .9)); if (m.y > 0. && m.y < .62 && m.x < .1) dark += .34 * clamp(.5 - jetty(m) * uMetre.y, 0., 1.); if (m.y > 0. && uBody.x > 0.) dark += .34 * drone(m); }
+  // The jetty and the drone in the water: they are close, so a few samples with soft edges are enough.
+  float soft = max(1., spread * .9);
+  for (int k = -1; k <= 1; k++) { vec2 m = metres(vec2(p.x + dx, 2. * uView.w - p.y + dy + float(k) * spread * .9)); if (m.y > 0. && m.y < .62 && m.x < .1) dark += .34 * clamp(.5 - jetty(m) * uMetre.y / soft, 0., 1.); if (m.y > 0. && uBody.x > 0.) dark += .34 * drone(m, soft * uPix.x); }
   c = mix(c, ${v3(K.land)}, min(dark, 1.));
   float R = .02 + .98 * pow(1. - clamp(sinT + abs(s.y) * .5 + rough * .4, 0., 1.), 5.), quiet = 1. - .86 * smoothstep(uBody.y - 46., uBody.y, p.y);
-  c = R * (c + ${v3(K.core)} * near * quiet) + (1. - R) * ${v3(K.water)};
+  c = R * (c + ${v3(K.mirror)} * near * quiet) + (1. - R) * ${v3(K.water)};
   o = develop(things(p, c, 1.) + lamplight(p), p);
 }`;
 
@@ -187,8 +188,8 @@ export function film(canvas) {
   const bind = (pr, list) => list.forEach(([name, t], i) => { if (pr.u[name] === undefined) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(pr.u[name], i); });
   const set = (pr, target, now) => {
     gl.useProgram(pr); gl.bindVertexArray(none); const U = pr.u, scale = target ? target.w / p.W : dpr;
-    gl.uniform4f(U.uView, p.W, p.H, p.horizon, p.axis); gl.uniform4f(U.uPix, scale, target ? 0 : H, HS, now.shut); gl.uniform4f(U.uMetre, p.jetty, p.S, 900 * u * (p.tall ? .9 : 1), Math.max(1.45, 62 / p.S));
-    const L = now.lamp, d = now.drone; gl.uniform4f(U.uLamp, L ? L.x : -999, L ? L.y : -999, L ? L.power : 0, 2.3 * Math.max(.75, u)); if (d) gl.uniform4f(U.uDrone, d.x, d.y, d.a, d.spin); gl.uniform4f(U.uBody, d ? d.seen : 0, now.quiet, now.deck, now.at); gl.uniform2f(U.uRidge, ridge.top, ridge.h / ridge.scale);
+    gl.uniform4f(U.uView, p.W, p.H, p.horizon, p.axis); gl.uniform4f(U.uPix, scale, target ? 0 : H, HS, now.film); gl.uniform4f(U.uMetre, p.jetty, p.S, 900 * u * (p.tall ? .9 : 1), Math.max(1.45, 62 / p.S));
+    const L = now.lamp, d = now.drone; gl.uniform4f(U.uLamp, L ? L.x : -999, L ? L.y : -999, L ? L.power : 0, 2.3 * Math.max(.75, u)); if (d) gl.uniform4f(U.uDrone, d.x, d.y, d.a, d.spin); gl.uniform4f(U.uBody, d ? d.seen : 0, now.quiet, now.deck, now.at); gl.uniform3f(U.uRidge, ridge.top, ridge.h / ridge.scale, .03 + .97 * now.shut * now.shut);
     bind(pr, [["uLight", light], ["uSkirt", glow[0]], ["uHalo", glow[1]], ["uWide", glow[2]], ["uDusk", colours], ["uShore", ridge.t], ["uNoise", grain], ["uSky", mirror]]);
   };
 
@@ -198,7 +199,7 @@ export function film(canvas) {
     resize(place, ratio) {
       p = place; dpr = ratio; W = Math.round(p.W * dpr); H = Math.round(p.H * dpr); u = Math.max(.6, p.size); HS = Math.min(p.H, Math.ceil(p.axis + 64 * u));
       canvas.width = W; canvas.height = H; [light, mirror, ...glow, ...glow.map(g => g.b), ridge?.t].forEach(drop);
-      light = plate(W, Math.round(HS * dpr)); mirror = plate(Math.round(p.W), HS);
+      light = plate(W, Math.round(HS * dpr)); mirror = plate(Math.round(p.W), HS); gl.bindTexture(gl.TEXTURE_2D, mirror); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
       glow = [1, 3, 10].map(k => { const a = plate(Math.ceil(p.W / k), Math.ceil(HS / k)); a.b = plate(a.w, a.h); return a; });
       const s = Math.min(2, Math.max(1, dpr)), m = shore(p, s); ridge = { t: texture(m.w, m.h, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, m.data), top: m.top, h: m.h, scale: s };
       return light.ok && mirror.ok && glow.every(g => g.ok && g.b.ok);
@@ -222,6 +223,7 @@ export function film(canvas) {
     },
     sky(now) {
       set(all.scene, mirror, now); gl.uniform1f(all.scene.u.uMirror, 1); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, mirror.fb); gl.viewport(0, 0, mirror.w, mirror.h); bind(all.scene, [["uLight", light], ["uSkirt", glow[0]], ["uHalo", glow[1]], ["uWide", glow[2]], ["uDusk", colours], ["uShore", ridge.t], ["uNoise", grain]]); quad();
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mirror); gl.generateMipmap(gl.TEXTURE_2D);
       set(all.scene, null, now); gl.uniform1f(all.scene.u.uMirror, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); const y = Math.round(p.horizon * dpr); gl.scissor(0, H - y, W, y); quad();
     },
     lake(now) {
@@ -230,6 +232,5 @@ export function film(canvas) {
       gl.uniform4f(U.uLake, p.eye * F, F, now.time, now.rough ?? 1); const g = now.ring, z = F / p.S; gl.uniform4f(U.uRing, g ? (p.jetty + g.x * p.S - p.W / 2) / p.S : 0, z, g ? g.age : 0, g ? g.power : 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H - Math.round(p.horizon * dpr)); quad();
     },
-    black() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST); gl.clearColor(.006, .008, .013, 1); gl.clear(gl.COLOR_BUFFER_BIT); },
   };
 }

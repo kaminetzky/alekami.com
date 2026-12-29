@@ -12,7 +12,7 @@ export const LETTERS = {
   m: [164, "25,103,0 39,66,272 39,2,270,86 47,64,72 68,100,0 82,64,272 82,2,270,86 90,62,72 111,97,0 125,50,270 146,0,0"],
   i: [70, "27,100,62,268 24,40,270 47,0,0"],
   n: [122, "25,101,0 39,66,272 39,2,270,86 47,64,72 69,98,0 83,50,270 104,0,0"],
-  t: [84, "38,186,75,264 28,36,268 52,0,10"],
+  t: [84, "38,186,75,264 28,36,268 52,0,10 72,60,110,,9 -18,128,10,10,-.55 76,138,6,6,-.55 60,60,250,,9 30,-6,0,,9 48,0,8"],
   z: [90, "32,106,0 70,99,346 44,48,230 4,4,222,0 40,4,352 68,2,0"],
   k: [96, "40,130,72 50,254,90 34,292,180 14,238,270 9,60,270 8,2,270,86 17,66,66 42,95,0 57,75,270 26,53,190,330 48,20,310 76,0,0"],
   y: [96, "20,100,64,262 15,40,270 35,0,0 62,60,78 69,98,82,268 65,0,268 47,-116,250 20,-152,180 -2,-116,90 62,-14,33 156,74,26"],
@@ -42,10 +42,10 @@ function hobby(z, from, to) {
   });
 }
 
-// Knots to cubic curves: four points each, and how far the lamp is turned down at both ends (on the way from the x to the K).
+// Knots to cubic curves: four points each. The third number of the first and the last says how far the lamp is turned down there.
 export function strings(knots) {
   const out = []; let run = [], from = null;
-  const flush = to => { if (run.length > 1) for (const s of hobby(run, from, to)) out.push(Object.assign(s, { dim: s[0][2] || s[3][2] })); };
+  const flush = to => { if (run.length > 1) out.push(...hobby(run, from, to)); };
   for (const [x, y, a, b, dim = 0] of knots) { const z = [x, y, dim]; run.push(z); if (a !== undefined) { flush(a * RAD); run = [z]; from = (b ?? a) * RAD; } }
   flush(null);
   return out;
@@ -64,14 +64,14 @@ export function even(p, step) {
 }
 export const parse = (text, dx = 0, dy = 0, dim = 0) => text.trim().split(/\s+/).map(t => { const [x, y, a, b, d] = t.split(",").map(v => v === "" ? undefined : Number(v)); return [x + dx, y + dy, a, b, d ?? dim]; });
 
-// Like a pen, the lamp lifts, and comes back at the very end for the bar of the t and the dot of the i. The dot is a round as
-// small as a drone can hover it.
+// Like a pen, the lamp lifts for the bar of the t, which is crossed at once, and comes back at the very end for the dot of
+// the i. The dot is a round as small as a drone can hover it.
 export const HIGH = 154;
-const dot = (x, y, r = 3) => [[0, r, 180], [-r, 0, 270], [0, -r, 0], [r, 0, 90], [0, r, 180]].map(([a, b, way]) => Object.assign([x + a, y + b, way, way, .35], { fixed: true }));
+const dot = (x, y, r = 3.5) => [[0, r, 180], [-r, 0, 270], [0, -r, 0], [r, 0, 90], [0, r, 180]].map(([a, b, way]) => Object.assign([x + a, y + b, way, way, .2], { fixed: true }));
 export function write(words, x = 0) {
   const knots = [], at = {};
   for (const c of words) { const [w, t] = LETTERS[c]; at[c] = x; knots.push(...parse(t, x, 0, c === " " ? 1 : 0)); x += w; }
-  if (at.t) knots.push(...parse(`${at.y + 150},160,150,150,9 ${at.t + 76},138,188,,-.55 ${at.t - 18},128,186,,-.55 ${at.i + 90},180,,,9 `), ...dot(at.i + 27, HIGH));
+  if (at.i) knots.push(...parse(`${at.y + 150},170,150,150,9 ${at.i + 90},178,,,9 `), ...dot(at.i + 27, HIGH));
   return { knots, x, at };
 }
 

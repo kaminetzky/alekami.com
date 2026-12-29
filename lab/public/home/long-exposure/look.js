@@ -7,7 +7,7 @@ export const LOOK = {
   ],
   sun: -.02, spread: .50,
   haze: [.13, 1], hill: [.026, .034, .052], land: [.0010, .0015, .0022], water: [.0006, .0022, .0034],
-  core: [1, .67, .36], skirt: [1, .52, .17], halo: [1, .44, .13], wide: [1, .46, .15], glow: [.40, .07, .13], radius: [2.1, 7, 40], lamp: 2.3, width: .78, trail: 1,
+  core: [1, .62, .275], skirt: [1, .52, .17], halo: [1, .44, .13], wide: [1, .46, .15], mirror: [1.15, .575, .215], glow: [.46, .08, .13], radius: [2.1, 7, 40], lamp: 1.95, width: .78, trail: 1,
   star: .9, starWidth: .66, count: 1300,
   slope: .014, micro: .004, windDir: .5, lens: 1.5,
   mid: .26, gamma: 1.2, corner: .55, grain: .013,

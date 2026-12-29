@@ -28,3 +28,13 @@ for (const [k, p] of layouts.entries()) {
   off the line m, rms: ${stat(out.miss)};  worst moment: ${stat(out.far)};  in the other layout: ${stat(out.other)}
   landing: off by m ${stat(out.home)}, speed m/s ${stat(out.down)}`);
 }
+// After a gesture the drone goes to the first letter from wherever it hovers.
+import { take } from "../../../public/home/long-exposure/shelf.js";
+for (const [k, p] of layouts.entries()) {
+  const r = dice(9 + k), out = { rms: [], first: [], ticks: [] }; let wet = 0;
+  for (let i = 0; i < 60; i++) {
+    const from = [-1 + r() * (p.W - p.jetty) / p.S, .35 + r() * (p.axis / p.S - .8), .4 * r() - .2, .4 * r() - .2, .1 * r.normal()], c = signature(p, {}, dice(i), from), f = flight(take("last").g, c, i, { start: [...from, 0] });
+    wet += f.wet; out.rms.push(miss(f, c).rms); out.first.push(Math.hypot(f.log[5 * c.on] - c.x[c.on], f.log[5 * c.on + 1] - c.y[c.on])); out.ticks.push(c.on / 60);
+  }
+  console.log(`${p.W}x${p.H}: from anywhere to the first letter, ${wet} of 60 in the water, on the way for s ${stat(out.ticks)}, off at the first letter ${stat(out.first)}, off the line rms ${stat(out.rms)}`);
+}

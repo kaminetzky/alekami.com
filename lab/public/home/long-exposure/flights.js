@@ -18,20 +18,25 @@ function timed(path, t, lamp) {
 }
 const plan = (path, o = {}) => { const p = even(path, .01); return [p, pace(p, { grip: GRIP, top: TOP, near: 5 * METRE, ds: .01, ...o })]; };
 
-// From the jetty up to the first letter, in the dark, and then the name without a stop.
-export function signature(p, haste = {}, hand) {
-  const s = even(stroke(p, hand), .01), [x, y] = s[0], up = curve([[...HOME, 90, 90, 9], [x - .16, y + .55, 20, 20, 9], [x, y, -98, -98, 9]], .01);
+// Up to the first letter in the dark, from the jetty or from wherever it hovers, and then the name without a stop.
+export function signature(p, haste = {}, hand, from) {
+  const s = even(stroke(p, hand), .01), [x, y] = s[0], way = from && Math.atan2(y + .9 - from[1], x - from[0]) * 57.3,
+    up = curve([...(from ? [[from[0], from[1], way, way, 9]] : [[...HOME, 90, 90, 9], [x - .16, y + .55, 20, 20, 9]]), [x, y, -98, -98, 9]], .01);
   const [path, t] = plan([...up, ...s.slice(1)], haste), c = timed(path, t, d => d > 1 ? 0 : 1 - .93 * d);
-  let i = 0; while (c.lamp[i] === 0) i++;
-  return Object.assign(c, { on: i, speed: s.length * .01 / ((c.n - i) * DT) });    // the tick at which the lamp goes on, and the mean speed while writing
+  // The ticks at which the lamp goes on, goes out at the end of the y, and goes on again for the dot of the i.
+  let on = 0, dot = c.n - 1; while (c.lamp[on] === 0) on++; while (c.lamp[dot - 1] > 0) dot--; let tail = dot - 1; while (c.lamp[tail - 1] === 0) tail--;
+  return Object.assign(c, { on, tail, dot, speed: s.length * .01 / ((c.n - on) * DT) });    // and the mean speed while writing
 }
-// Back home under the name, close to the water, and down on the jetty like an egg.
+// Back home under the name, close to the water, and down on the jetty like an egg. From behind the end of the jetty it comes
+// from the other side, and from above it simply sinks.
 export function home(p, x, y, u = 0, v = 0) {
-  const low = Math.min(1.15, y), far = x - HOME[0], fast = Math.hypot(u, v) > 1.5, back = curve([...(fast ? [[x, y, Math.atan2(v, u) * 57.3], [x + .5, y + .1, 230]] : [[x, y, 215]]), [x - Math.min(2.5, far * .25), low, 182], [HOME[0] + Math.min(2, far * .3), low + .1, 178], [HOME[0], HOME[1] + .5, 268], [...HOME, 270]], .01);
+  const [a, b] = HOME, far = Math.abs(x - a), side = x < a ? -1 : 1, way = d => side > 0 ? d : 180 - d, low = Math.min(1.15, Math.max(.6, y)), dive = Math.min(35, Math.max(-35, (y - low) * 70)), fast = Math.hypot(u, v) > 1.5;
+  const back = curve([...(fast ? [[x, y, Math.atan2(v, u) * 57.3], [x + .5, y + .1, 230]] : [[x, y, far > 1.5 ? way(180 + dive) : y > b + .7 ? 270 : 90]]),
+    ...(far > 1.5 ? [[x - side * Math.min(2.5, far * .25), low, way(182)], [a + side * Math.min(2, far * .3), low + .1, way(178)]] : []), [a, b + .5, way(268)], [a, b, 270]], .01);
   const [path, t] = plan(back, { grip: 3.2, top: 5, down: 0 });
-  // The last half metre is slow.
-  let late = 0; for (let i = 1; i < path.length; i++) { const h = path[i][1] - HOME[1], dt = t[i] - t[i - 1], near = Math.abs(path[i][0] - HOME[0]) < .3; if (near && h < .5) late += Math.max(0, .01 / (.22 + 1.2 * h) - dt); t[i] += 0; path[i][3] = late; }
-  for (let i = 1; i < path.length; i++) t[i] += path[i][3];
+  // The last half metre is slow, and in the first second the clock of the plan only starts to run: it hovers, leans, and goes.
+  const soon = w => { if (w > .5) return w + .5; let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (m ** 3 - m ** 4 / 2 < w) lo = m; else hi = m; } return hi; };
+  let late = 0, last = 0; for (let i = 1; i < path.length; i++) { const h = path[i][1] - b, dt = t[i] - last, near = Math.abs(path[i][0] - a) < .3; last = t[i]; if (near && h < .5) late += Math.max(0, .01 / (.22 + 1.2 * h) - dt); t[i] = soon(t[i] + late); }
   return timed(path, t, () => 0);
 }
 

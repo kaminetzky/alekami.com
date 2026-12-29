@@ -8,23 +8,35 @@ body { position: fixed; inset: 0; height: 100dvh; color: #efe7da; -webkit-text-s
    Two dusks lie over each other: the side away from the sun, and the sunny one, which fades out to the right. */
 body::before, body::after { content: ""; position: absolute; inset: 0; z-index: -1; }
 body::before { background: linear-gradient(#020d21, #04132c 8%, #071b3a 16%, #0a2747 24%, #113356 32%, #1b4366 40%, #26526c 46%, #345d71 50%, #476872 54%, #58696a 57%, #6b6a62 60%, #7d6a5c 64%, #050609 64%, #0a0b0e 65%, #1c2a2d 67%, #2a373c 70%, #242f31 73%, #1d3845 77%, #0d2535 82%, #051626 88%, #040e1a 94%, #020913); }
-body::after { background: linear-gradient(#030e22, #05152e 8%, #071f3d 16%, #0b2d4c 24%, #143e5e 32%, #265570 40%, #416d7a 46%, #61817f 50%, #8b8d7c 54%, #b2916f 57%, #d59056 60%, #ec9a52 64%, #6a3a30 64%, #924331 65%, #c16e42 67%, #a5754c 70%, #676758 73%, #4e574d 77%, #16313c 82%, #061b29 88%, #03111c 94%, #020b14);
+body::after { background: linear-gradient(#030e22, #05152e 8%, #071f3d 16%, #0b2d4c 24%, #143e5e 32%, #265570 40%, #416d7a 46%, #61817f 50%, #8b8d7c 54%, #b2916f 57%, #d59056 60%, #ec9a52 64%, #b77173 64%, #bb7a73 65%, #b17067 67%, #a5754c 70%, #676758 73%, #4e574d 77%, #16313c 82%, #061b29 88%, #03111c 94%, #020b14);
   -webkit-mask-image: linear-gradient(90deg, #000, #000000bf 25%, #00000057 50%, #00000017 75%, #0000); mask-image: linear-gradient(90deg, #000, #000000bf 25%, #00000057 50%, #00000017 75%, #0000); }
 .print, .shore { position: absolute; overflow: visible; }
-.print { fill: none; stroke: #ffeed3; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #ff9a4ab0); }
-.water { opacity: .2; }
-.print.wide { --u: calc(min(62vw, 160.3vh) / 1669); width: calc(1669 * var(--u)); height: calc(1130 * var(--u)); left: calc(50vw - 834.5 * var(--u)); top: calc(64vh - 514.4 * var(--u)); }
-.print.tall { --u: calc(min(100vw - max(28px, 9vw), 75vh) / 1214); width: calc(1214 * var(--u)); height: calc(1720 * var(--u)); left: calc(50vw - 607 * var(--u)); top: calc(57.5vh - 791.8 * var(--u)); stroke-width: 10; }
+.print { fill: none; stroke: #ffebc8; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #ff9a4ab0); }
+.water { opacity: .26; stroke: #ffbe78; }
+.stars { stroke: #e6ecf6; filter: none; } .stars .warm { stroke: #ffdcae; }
+.print.wide { --u: calc(min(62vw, 160.3vh) / 1669); width: calc(1669 * var(--u)); height: calc(1130 * var(--u)); left: calc(50vw - 834.5 * var(--u)); top: calc(64% - 514.4 * var(--u)); }
+.stars.wide { stroke-width: 2.9; }
+.print.tall { --u: calc(min(100vw - max(28px, 9vw), 75vh) / 1214); width: calc(1214 * var(--u)); height: calc(1720 * var(--u)); left: calc(50vw - 607 * var(--u)); top: calc(57.5% - 791.8 * var(--u)); stroke-width: 8; }
+.stars.tall { stroke-width: 3.8; }
+.print.dock { stroke-width: 0; fill: #050609; filter: none; }
 .shore { left: 0; width: 100%; fill: #050609; }
 .shore .hills { fill: #835f69; }
-.shore.wide { bottom: 36%; height: calc(10vh + 5.77vw); }
+.shore.wide, .shore.low { bottom: 36%; height: calc(10vh + 5.77vw); }
 .shore.tall { bottom: 42.5%; height: max(93px, 24.2vw); }
-.tall { display: none; }
-@media (max-height: 500px) { .print.wide { top: calc(64vh - 535.6 * var(--u)); } }
+.tall, .low { display: none; }
+@supports (height: 1dvh) { /* on a phone the window is less high while the bars are there */
+  .print.wide { --u: calc(min(62vw, 160.3dvh) / 1669); } .print.tall { --u: calc(min(100vw - max(28px, 9vw), 75dvh) / 1214); } .shore.wide, .shore.low { height: calc(10dvh + 5.77vw); }
+}
+/* A phone on its side: the sky is the lower part of a high one, the firs are its own, and the links have the water for themselves. */
+@media (max-height: 500px) and (min-aspect-ratio: 95/100) {
+  .print.wide { top: calc(64% - 535.6 * var(--u)); }
+  body::before, body::after { background-size: 100% max(100%, 540px); background-position: 0 64%; }
+  .shore.wide, .print.wide .water { display: none; } .low { display: block; }
+}
 @media (max-aspect-ratio: 95/100) {
   .wide { display: none; } .tall { display: block; }
-  body::before { background: linear-gradient(#020d21, #04122a 6%, #061934 12%, #0a2443 20%, #103255 28%, #183d61 34%, #204a67 38%, #2c566e 42%, #385f72 45%, #496873 48%, #5c6e70 51%, #6e6d69 53%, #806b5e 55%, #8a6a55 57.5%, #070708 57.5%, #1f1f21 59%, #3c3d3e 62%, #334447 65%, #182c37 69%, #071724 74%, #030d17 80%, #020911 87%, #02060c 94%, #010409); }
-  body::after { background: linear-gradient(#030e24, #04142c 6%, #071c38 12%, #0b2a48 20%, #133c5c 28%, #204d6c 34%, #2f5d74 38%, #47707b 42%, #63817f 45%, #868c7d 48%, #b09270 51%, #cb9260 53%, #e08c48 55%, #ee8c40 57.5%, #3a2420 57.5%, #593428 59%, #a96f48 62%, #685e4c 65%, #33433f 69%, #12242b 74%, #04111a 80%, #020911 87%, #01060c 94%, #010409); }
+  body::before { background: linear-gradient(#020d21, #04122a 6%, #061934 12%, #0a2443 20%, #103255 28%, #183d61 34%, #204a67 38%, #2c566e 42%, #385f72 45%, #496873 48%, #5c6e70 51%, #6e6d69 53%, #806b5e 55%, #8a6a55 57.5%, #141515 57.5%, #2a2c2c 59%, #3c3f3f 61%, #434847 62%, #39484a 64%, #24373e 67%, #223138 69%, #071724 74%, #030d17 80%, #020911 87%, #02060c 94%, #010409); }
+  body::after { background: linear-gradient(#030e24, #04142c 6%, #071c38 12%, #0b2a48 20%, #133c5c 28%, #204d6c 34%, #2f5d74 38%, #47707b 42%, #63817f 45%, #868c7d 48%, #b09270 51%, #cb9260 53%, #e08c48 55%, #ee8c40 57.5%, #be6f6f 57.5%, #ca7261 59%, #df8855 61%, #d07f4f 62%, #a47957 63%, #936b4b 65%, #635f4f 67%, #49514a 69%, #12242b 74%, #04111a 80%, #020911 87%, #01060c 94%, #010409); }
 }
 
 #film, #wish { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -35,17 +47,17 @@ body::after { background: linear-gradient(#030e22, #05152e 8%, #071f3d 16%, #0b2
 #wish { pointer-events: none; fill: none; stroke: #ffe9c9; stroke-opacity: .34; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Under the picture: who took it. Photo captions are set in Franklin Gothic in half of the newspapers of the world. */
-footer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 30px; pointer-events: none;
+footer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 34px; pointer-events: none;
   padding: 0 max(40px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
-  font: 500 15px/44px "Libre Franklin", "Franklin Gothic Medium", "ITC Franklin Gothic", "Helvetica Neue", Arial, sans-serif; letter-spacing: .005em; }
-h1 { font: inherit; letter-spacing: inherit; white-space: nowrap; }
-nav { display: flex; gap: 26px; }
+  font: 500 17px/44px "Libre Franklin", "Franklin Gothic Medium", "ITC Franklin Gothic", "Helvetica Neue", Arial, sans-serif; letter-spacing: .005em; }
+h1 { font: inherit; font-weight: 400; letter-spacing: inherit; white-space: nowrap; color: #efe7dac4; }
+nav { display: flex; gap: 28px; }
 a { pointer-events: auto; color: inherit; display: block; min-width: 44px; text-decoration: underline 1px; text-underline-offset: 5px; text-decoration-color: #efe7da99; }
 a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 a:focus-visible { outline: 2px solid #ffd9a3; outline-offset: 2px; }
-@media (min-width: 1900px) { footer { font-size: 18px; padding-left: 56px; gap: 38px; } nav { gap: 32px; } }
+@media (min-width: 1900px) { footer { font-size: 22px; padding-left: 56px; padding-bottom: 26px; gap: 44px; } nav { gap: 36px; } }
 @media (max-aspect-ratio: 95/100) { footer { font-size: 16px; justify-content: space-between; padding-left: max(24px, 6.2vw); padding-right: max(24px, 6.2vw); padding-bottom: max(14px, env(safe-area-inset-bottom)); gap: 12px; } nav { gap: clamp(16px, 5vw, 32px); } }
-@media (max-height: 500px) { footer { padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 10px)); } }
+@media (max-height: 500px) { footer { padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 10px)); } h1 { color: #efe7dadd; } }
 
 /* Safari on the iPhone paints the areas behind its bars in the colour of what is fixed at the edges. */
 .edge { display: none; }
