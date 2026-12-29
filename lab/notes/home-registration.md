@@ -26,8 +26,8 @@ Final round: Dec 28, 2026.
 - **Wind:** 0.2 + 0.07 m/s2. With 0.27 + 0.10 the hairline closed now and then.
 - **Letters:** pieces of one bar share their joints (mean of both ends), so a bar bends and never steps. While the brain learns every drone still carries its own piece as it can.
 - **Each ink's formation leans with the turn its own plate sees** (0, 0.09, 0.18 s). This opens the name by 10 to 20 px in a hard roll. Before, all three followed the same turn and it opened by 3 to 5.
-- **Horizon:** dots are printed whole, each takes its size once from the ground its cell covers. Yellow turns into dots while a field is 2.4 to 1.1 dots high, coral 2.0 to 0.7. Blue does not break up at all: its fields shrink with clean edges (3.2 to 2.0), because dark dots looked like crumbs.
-- **Start:** cell 4, 2 of the endless land. Chosen from 400 places by a score (nothing mirrored about the road, many colours) and then by eye on laptop and phone.
+- **Horizon:** dots are printed whole, each takes its size once from the ground its cell covers. Yellow turns into dots while a field is 2.4 to 1.1 dots high, coral 2.0 to 0.7. Blue does not break up at all: its fields shrink with clean edges (3.2 to 2.0), because dark dots looked like crumbs. How much a blue field shrinks is worked out once, at its middle: worked out for every pixel, squares grew out of the distance as rounded loaves.
+- **Start:** cell 4, 2 of the endless land, in low windows (under 500 px) 250 ft further, past three hair-thin slivers of fields. Chosen from 400 places by a score (nothing mirrored about the road, many colours) and then by eye on laptop and phone.
 - **Lessons:** 80 a second. Learned after 2.6 s (half), 4.1 s (slowest of 48).
 - **Two lines** only below a width of 0.64 of the height. A tablet gets the laptop poster upright.
 
