@@ -1,0 +1,15 @@
+// The laptop, watched from the inside: does any picture jump or shrink, does a tap bring it, can the lap be interrupted, what does calm air cost,
+// what happens after the graphics process restarts.
+export default async page => {
+  const say = (...a) => console.log(...a);
+  await page.cdp("Performance.enable");
+  const cost = async s => { const g = async () => Object.fromEntries((await page.cdp("Performance.getMetrics")).metrics.map(m => [m.name, m.value])); const a = await g(); await page.wait(s * 1000); const b = await g(); return `main thread ${(100 * (b.TaskDuration - a.TaskDuration) / s).toFixed(1)}%, script ${(100 * (b.ScriptDuration - a.ScriptDuration) / s).toFixed(1)}%`; };
+  await page.eval(`window.seen = []; { const d = LIGHT.draw; LIGHT.draw = (c, v, q) => { const t = performance.now(); d(c, v, q); seen.push([t, Math.hypot(q.R[0], q.R[3], q.R[6]), q.x * v.S, q.y * v.S, performance.now() - t, Math.atan2(q.R[3], q.R[0]) * 57.3, pilot.mode]); }; }`);
+  const jumps = `(() => { let size = 1, step = 0, turn = 0, gap = 0; for (let i = 1; i < seen.length; i++) { const a = seen[i - 1], b = seen[i], dt = Math.max(16, b[0] - a[0]); size = Math.min(size, b[1]); step = Math.max(step, Math.hypot(b[2] - a[2], b[3] - a[3]) / dt * 1000); let d = Math.abs(b[5] - a[5]); d = Math.min(d, 360 - d); turn = Math.max(turn, d / dt * 1000); } const m = seen.map(s => s[4]).sort((a, b) => a - b); return "smallest X " + size.toFixed(3) + ", fastest " + (step | 0) + " px/s, turning " + (turn | 0) + " deg/s, draw " + m[m.length >> 1].toFixed(2) + " ms, 95% " + m[m.length * .95 | 0].toFixed(2) + ", pictures " + seen.length; })()`;
+  await page.waitFor("window.learned", 9000); say("learned", JSON.stringify(await page.eval("({ ok: learned.ok, steps: learned.steps, ms: learned.ms })")));
+  await page.waitFor(`pilot.mode === "lap"`, 9000); say("lap frames", JSON.stringify(await page.fps(2))); await page.waitFor(`pilot.calm`, 15000); say("opening:", await page.eval(jumps));
+  await page.eval("seen.length = 0"); say("calm:", await cost(4), "pictures a second", await page.eval("seen.length / 4"));
+  await page.eval("seen.length = 0"); await page.click(600, 640); await page.wait(900); await page.shot("tap"); await page.wait(2600); say("a click of 50 ms at 600,640: nearest", await page.eval(`(() => { const v = LIGHT.layout(innerWidth, innerHeight, { t: 0, r: 0, b: 0, l: 0 }); return Math.min(...seen.map(s => Math.hypot(v.home[0] + s[2] - 600, v.home[1] - s[3] - 640))).toFixed(0); })()`), "px, now", await page.eval("pilot.mode"));
+  await page.waitFor("pilot.calm", 9000); await page.eval("seen.length = 0; pilot.fly(1)"); await page.wait(2500); await page.click(500, 300); await page.waitFor("pilot.calm", 9000); await page.shot("after-interrupt"); say("lap interrupted:", await page.eval(jumps), "heading", await page.eval("(pilot.yaw * 57.3).toFixed(1)"));
+  const r = await page.cdp("Browser.crashGpuProcess").then(() => "crashed", e => e.message); await page.wait(2500); await page.shot("after-crash").catch(e => say(e.message)); say("graphics process", r);
+};

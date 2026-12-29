@@ -15,7 +15,7 @@
     G: w => [w, box(0, C, S, 1 - C), box(C, 0, w - C, B), box(C, 1 - B, w - C, 1), corner(0, 0, -1, 1), corner(0, 1, -1, -1), corner(w, 0, 1, 1), box(w - S, C, w, .3), box(w * .52, .46, w, .64), box(w - S, .46, w, 1 - C), corner(w, 1, 1, -1)],
     H: w => [w, box(0, 0, S, 1), box(w - S, 0, w, 1), box(0, .5 - B / 2, w, .5 + B / 2)],
     I: () => [S, box(0, 0, S, 1)],
-    K: w => { const W = w * 1.08, d = S * 1.34, j = S * .5; return [W, box(0, 0, S, 1), bar(W - d, W, 0, j, j + d, .57), bar(j, j + d, .43, W - d, W, 1)]; },
+    K: w => { const W = w * 1.08, d = S * 1.34, j = S * .5; return [W, box(0, 0, S, 1), bar(W - .035 - d, W - .035, 0, j, j + d, .57), bar(j, j + d, .43, W - d, W, 1)]; },
     L: w => [w * .94, box(0, 0, S, 1), box(0, 1 - B * 1.08, w * .94, 1)],
     M: w => { const W = w * 1.28, d = S * 1.2, c = W / 2; return [W, box(0, 0, S, 1), box(W - S, 0, W, 1), bar(0, d, 0, c - d / 2, c + d / 2, .8), bar(W - d, W, 0, c - d / 2, c + d / 2, .8)]; },
     N: w => { const W = w * 1.08, d = S * 1.24; return [W, box(0, 0, S, 1), box(W - S, 0, W, 1), bar(0, d, 0, W - d, W, 1)]; },
@@ -25,15 +25,16 @@
     Y: w => { const W = w * 1.1, d = S * 1.24, c = W / 2; return [W, bar(0, d, 0, c - S / 2, c + S / 2, .6), bar(W - d, W, 0, c - S / 2, c + S / 2, .6), box(c - S / 2, .55, c + S / 2, 1)]; },
     Z: w => { const d = S * 1.36; return [w, box(0, 0, w, B), box(0, 1 - B, w, 1), bar(w - d, w, B - .01, 0, d, 1 - B + .01)]; }
   };
-  const KERN = { AL: -.05, KA: -.07, AM: -.05, TZ: -.01, KY: -.05, ET: -.05 };
+  // On a phone Z and K stand a little apart, so the lamp above them always sends a clear ray through and not a hairline that comes and goes.
+  const KERN = { AL: -.05, KA: -.07, AM: -.05, KY: -.05, ET: -.05, TZ: -.05 }, NARROW = { ...KERN, ZK: .07 };
   const clockwise = p => { let a = 0; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length; a += p[i] * p[j + 1] - p[j] * p[i + 1]; } if (a > 0) return p; const r = []; for (let i = p.length - 2; i >= 0; i -= 2) r.push(p[i], p[i + 1]); return r; };
   // Set a line of capitals 1 high: { width, letters: [{ c, x, width, parts }] }.
   function line(text, w, gap) {
-    const letters = []; let x = 0;
+    const letters = [], kern = w < .7 ? NARROW : KERN; let x = 0;
     for (let i = 0; i < text.length; i++) {
       const c = text[i]; if (c === " ") { x += .4; continue; }
       const [width, ...parts] = FACE[c](w); letters.push({ c, x, width, parts: parts.map(clockwise) });
-      x += width + (i < text.length - 1 ? gap + (KERN[c + text[i + 1]] || 0) : 0);
+      x += width + (i < text.length - 1 ? gap + (kern[c + text[i + 1]] || 0) : 0);
     }
     return { width: x, letters };
   }

@@ -114,7 +114,7 @@
       const s = this.s, R = this.R, h = this.hand, rx = R[0] * h.a + R[1] * h.b, ry = R[3] * h.a + R[4] * h.b, rz = R[6] * h.a + R[7] * h.b;
       let fx = (h.x - s[0] - rx) * 60 - (s[3] - h.vx) * 9, fy = (h.y - s[1] - ry) * 60 - (s[4] - h.vy) * 9;
       const k = Math.min(1, 22 / Math.hypot(fx, fy, 1e-6)); fx *= k; fy *= k;
-      const F = this.force; F[0] += fx; F[1] += fy; F[2] += Math.max(0, Math.min(12, (.2 - s[2]) * 60 - s[5] * 9)); F[3] += -rz * fy; F[4] += rz * fx; F[5] += (rx * fy - ry * fx) * .5;
+      const F = this.force; F[0] += fx; F[1] += fy; F[2] += Math.max(0, Math.min(12, ((h.z || .2) - s[2]) * 60 - s[5] * 9)); F[3] += -rz * fy; F[4] += rz * fx; F[5] += (rx * fy - ry * fx) * .5;
     }
   }
   function turn(q, o, to, p, wx, wy, wz, dt = DT) {

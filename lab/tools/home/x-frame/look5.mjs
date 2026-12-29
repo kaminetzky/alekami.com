@@ -1,0 +1,16 @@
+// The phone and everything that goes wrong: a browser that saves power, a tap, turning the phone during the lap, a hidden tab,
+// a file that does not arrive, a worker that does not work, reduced motion.
+export default async page => {
+  const say = (...a) => console.log(...a), metrics = (w, h, d, m = true) => page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: d, mobile: m }), width = () => page.eval("document.querySelector('canvas').width");
+  await metrics(390, 844, 3); const half = await page.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "{ const r = requestAnimationFrame.bind(window); window.requestAnimationFrame = f => r(() => r(f)); }" });
+  await page.goto("/home/x-frame/"); const w0 = await width(), all = [w0]; for (let i = 0; i < 40; i++) { await page.wait(200); const w = await width(); if (w !== all.at(-1)) all.push(w); } say("30 pictures a second on a phone: canvas width", all.join(" then "), "after 8 s");
+  await page.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: half.identifier });
+  await page.goto("/home/x-frame/"); await page.waitFor(`pilot.mode === "lap" && pilot.t > 2`, 12000); await metrics(844, 390, 3); await page.wait(700); await page.shot("turned"); say("turned in the lap:", await page.eval("pilot.mode"), await width()); await page.wait(4500); await metrics(390, 844, 3); await page.wait(500); await page.shot("turned-back"); say("and back:", await page.eval("pilot.mode"));
+  await page.waitFor("pilot.calm", 12000); await page.eval("window.far = 0; setInterval(() => { far = Math.max(far, Math.hypot(pilot.d.s[0], pilot.d.s[1])); }, 16)"); await page.tap(80, 480); await page.wait(1000); await page.shot("tap-phone"); await page.wait(2500); say("tap at 80,480 on the phone: went", await page.eval("far.toFixed(2)"), "m, now", await page.eval("pilot.mode"));
+  await page.hide(); const c0 = await page.eval("pilot.clock"); await page.wait(1500); const c1 = await page.eval("pilot.clock"); await page.show(); await page.wait(600); say("hidden for 1.5 s: the clock moved", (c1 - c0).toFixed(2), "s, then", (await page.eval("pilot.clock") - c1).toFixed(2), "s in 0.6 s");
+  await metrics(1440, 900, 1, false); await page.cdp("Network.enable");
+  await page.cdp("Network.setBlockedURLs", { urls: ["*light.js*"] }); await page.goto("/home/x-frame/"); await page.wait(500); await page.shot("without-light"); 
+  await page.cdp("Network.setBlockedURLs", { urls: ["*school.js*"] }); await page.goto("/home/x-frame/"); await page.waitFor("pilot.ready", 9000).then(() => say("without a worker: flies with the spare weights"), () => say("PROBLEM without a worker"));
+  await page.cdp("Network.setBlockedURLs", { urls: [] });
+  await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }); await page.goto("/home/x-frame/"); await page.wait(400); await page.shot("still"); const s0 = await page.eval("pilot.clock"); await page.wait(700); say("still: steps", await page.eval("pilot.clock") - s0, "learning", await page.eval("!!window.learned")); await page.key("Tab"); await page.wait(150); await page.shot("focus"); say("focus on", await page.eval("document.activeElement.textContent"));
+};

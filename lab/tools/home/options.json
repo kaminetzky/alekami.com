@@ -41,14 +41,15 @@
     "slug": "x-frame",
     "name": "X frame",
     "line": "The X in Alex is a drone, and its lamp is the only light on the page.",
-    "tone": "#230d33"
+    "tone": "#230d33",
+    "tag": "updated"
   },
   {
     "n": "7",
     "slug": "attitude",
     "name": "Attitude",
     "line": "The page is the instrument. A student pilot learns to hold the horizon behind your name.",
-    "tone": "#a6dbf0",
+    "tone": "#8bd4f4",
     "tag": "updated"
   },
   {
