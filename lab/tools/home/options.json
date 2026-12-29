@@ -64,8 +64,9 @@
     "n": "9",
     "slug": "seven-clicks",
     "name": "Seven clicks",
-    "line": "Your name as an airport at night. Seven clicks on the radio turn the runway lights on.",
-    "tone": "#0e1a26"
+    "line": "Your name as an airport at dusk. Seven clicks on the radio turn the runway lights on.",
+    "tone": "#3a3a78",
+    "tag": "updated"
   },
   {
     "n": "10",

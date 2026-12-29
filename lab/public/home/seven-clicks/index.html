@@ -6,42 +6,46 @@
 <title>Alex Kaminetzky</title>
 <meta name="description" content="Alex Kaminetzky on LinkedIn and GitHub.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#16304a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1218'/%3E%3Cg fill='none' stroke-width='3' stroke-dasharray='3 2.4'%3E%3Cpath d='M6 28 15 5M26 28 17 5' stroke='%23fff3dc'/%3E%3Cpath d='M8 21h16' stroke='%23ffae2e'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#38447e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2328295c'/%3E%3Crect width='32' height='7' fill='%23f08a62'/%3E%3Cg fill='none' stroke='%23ffe2b0' stroke-width='3' stroke-dasharray='3 2.4'%3E%3Cpath d='M5 29 14 10M27 29 18 10'/%3E%3Cpath d='M9 23h14' stroke='%23ffb13d'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&text=ABDEGHIKLMNTUXYZ&display=swap" media="print" onload="media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@800&text=ABDEGHIKLMNTUXYZ&display=swap"></noscript>
-<link rel="modulepreload" href="main.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="airport.js"><link rel="modulepreload" href="view.js"><link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="clouds.js"><link rel="modulepreload" href="lights.js"><link rel="modulepreload" href="planes.js"><link rel="modulepreload" href="sky.js">
+<link rel="modulepreload" href="main.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="airport.js"><link rel="modulepreload" href="view.js"><link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="land.js"><link rel="modulepreload" href="craft.js"><link rel="modulepreload" href="lights.js"><link rel="modulepreload" href="planes.js">
 <style>
-/* The dusk is there before the first line of script runs, in the colours of the picture that follows. --h: the horizon. */
-html{--h:18%;height:100%;background:#0b131a linear-gradient(#142c46 calc(var(--h) - 18%),#1d3951 calc(var(--h) - 12.3%),#344861 calc(var(--h) - 8.3%),#655869 calc(var(--h) - 4.8%),#976661 calc(var(--h) - 2.8%),#c27549 calc(var(--h) - 1%),#dd833b var(--h),#663d3b var(--h),#39282e calc(var(--h) + 1.8%),#23202b calc(var(--h) + 3.8%),#141823 calc(var(--h) + 9%),#0c131b 42%,#0a1118 73%,#25202e 84%,#201f2f) no-repeat;background-size:100% 100%}
+/* The dusk is there before the first line of script runs, in the colours of the picture that follows. --h: where the horizon lies in it. */
+html{--h:calc(42vh - min(11.53vw,21.84vh));--v:min(.0694vw,.1316vh);height:100%;background:#2f336a linear-gradient(#31417c,#404b88 calc(var(--h) - 172*var(--v)),#595493 calc(var(--h) - 132*var(--v)),#826096 calc(var(--h) - 92*var(--v)),#c37087 calc(var(--h) - 52*var(--v)),#dd7f74 calc(var(--h) - 32*var(--v)),#e38d73 calc(var(--h) - 7*var(--v)),#b0768c calc(var(--h) + 5*var(--v)),#ae7499 calc(var(--h) + 48*var(--v)),#875f92 calc(var(--h) + 72*var(--v)),#6f5a91 calc(var(--h) + 108*var(--v)),#574f8f calc(var(--h) + 148*var(--v)),#434381 calc(var(--h) + 186*var(--v)),#40407f calc(var(--h) + 340*var(--v)),#394080 calc(var(--h) + 430*var(--v)),#303874 calc(var(--h) + 560*var(--v)),#31356d) no-repeat;background-size:100% 100%}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;font-family:Overpass,"Highway Gothic",Arial,"Helvetica Neue",Helvetica,sans-serif;font-weight:800;text-transform:uppercase;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;opacity:0;transition:opacity .25s}
-.drawn canvas{opacity:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;opacity:0}
+.drawn canvas{opacity:1;transition:opacity .22s}
 canvas.held{cursor:grabbing}
-h1{position:absolute;left:0;right:0;top:42%;margin:0;text-align:center;font-size:min(8.4vw,15vh);line-height:1;letter-spacing:.02em;color:#ffe9c9}
+h1{position:absolute;left:0;right:0;top:calc(var(--h) + 232*var(--v));margin:0;text-align:center;font-size:min(8.4vw,15vh);line-height:1;letter-spacing:.02em;color:#ffe2b8}
 .on h1{width:1px;height:1px;left:50%;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Two airfield signs in one frame, lit from inside. Black on yellow points the way. */
-nav{position:absolute;left:0;right:0;bottom:max(5.4vh,36px,calc(env(safe-area-inset-bottom) + 14px));display:flex;justify-content:center;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);pointer-events:none}
-nav div{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;background:#040607;box-shadow:0 0 42px 4px #ffb4000c;pointer-events:auto}
-a{display:flex;align-items:center;justify-content:center;width:8.12em;height:max(44px,2.52em);color:#0c0a05;background:#b08a2c;transition:background .35s;text-decoration:none;font-size:max(17.5px,min(1.02vw,1.85vh));letter-spacing:.055em;line-height:1;padding-top:.14em;box-sizing:border-box}
+/* Two airfield signs in one frame, lit from inside, under the first letter of the name. Black on yellow points the way. */
+nav{position:absolute;left:0;right:0;bottom:max(5.33vh,34px,calc(env(safe-area-inset-bottom) + 14px));display:flex;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);pointer-events:none}
+nav div{margin-left:calc(50vw - min(44.17vw,83.68vh) - env(safe-area-inset-left));display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;background:#090910;pointer-events:auto}
+a{display:flex;align-items:center;justify-content:center;width:7.9em;height:max(44px,2.6em);color:#0e0d12;background:#cf9c34;transition:background .35s;text-decoration:none;font-size:max(17px,min(1.18vw,1.9vh));letter-spacing:.055em;line-height:1;padding-top:.14em;box-sizing:border-box}
 /* without power they only have the light of the sky */
-.lit a,html:not(.on) a{background:#efb51e;box-shadow:inset 0 0 12px #c7860a73}
+.lit a,html:not(.on) a{background:#f2b32e;box-shadow:inset 0 0 12px #c7860a73}
 a:hover,.lit a:hover{background:#ffd24a}
 a:active,.lit a:active{background:#fff0bd}
 a:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:1;position:relative}
-@media (max-aspect-ratio:82/100){html{--h:15.5%}h1{font-size:min(14.6vw,12vh);top:36%;word-spacing:100vw}nav{bottom:max(38px,calc(env(safe-area-inset-bottom) + 20px))}nav div{width:min(74vw,24em)}a{width:auto;height:max(47px,2.6em);font-size:max(18px,1.9vw)}}
-@media (max-height:480px){nav{bottom:max(16px,env(safe-area-inset-bottom))}}
+@media (max-aspect-ratio:9/10){html{--h:calc(36vh - min(33.8vw,19.1vh));--v:min(.24vw,.136vh)}h1{font-size:min(14.6vw,12vh);word-spacing:100vw}nav{justify-content:center;bottom:max(34px,calc(env(safe-area-inset-bottom) + 18px))}nav div{margin:0;width:min(77vw,24em)}a{width:auto;height:max(50px,2.6em);font-size:max(18.5px,1.9vw)}}
+@media (max-height:480px) and (min-aspect-ratio:3/2){html{--h:calc(42vh - min(11.54vw,21.49vh));--v:min(.055vw,.105vh)}nav{bottom:max(24px,calc(env(safe-area-inset-bottom) + 8px))}nav div{margin-left:calc(50vw - min((100vw - 2*max(20px,env(safe-area-inset-left),env(safe-area-inset-right)))*.4821,89.74vh) - env(safe-area-inset-left))}a{width:7.2em}}
 .edge{display:none}
-@supports (-webkit-touch-callout:none){.edge{display:block;position:fixed;left:0;right:0;top:0;height:6px;z-index:9;pointer-events:none;background:#16304a}.edge.foot{top:auto;bottom:0;background:#221f2e}}
+@supports (-webkit-touch-callout:none){.edge{display:block;position:fixed;left:0;right:0;top:0;height:6px;z-index:9;pointer-events:none;background:#38447e}.edge.foot{top:auto;bottom:0;background:#2f336a}}
 </style>
-<script>document.documentElement.className = "on"; onerror = () => { document.documentElement.className = ""; };</script>
+<script>
+// Whatever goes wrong, the name is there: the plain one stands on the dusk until the picture has written it.
+function bare() { document.documentElement.classList.remove("on", "drawn"); }
+document.documentElement.classList.add("on"); const early = () => { if (!document.documentElement.classList.contains("drawn")) bare(); }; onerror = () => { early(); }; onunhandledrejection = early; setTimeout(early, 2000);
+</script>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <h1>Alex Kaminetzky</h1>
 <nav aria-label="Links"><div><a href="https://www.linkedin.com/in/kaminetzky/" rel="me noopener">LinkedIn</a><a href="https://github.com/kaminetzky" rel="me noopener">GitHub</a></div></nav>
 <div class="edge"></div><div class="edge foot"></div>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js" onerror="early()"></script>
 </body>
 </html>
