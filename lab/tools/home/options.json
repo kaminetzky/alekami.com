@@ -78,6 +78,7 @@
     "slug": "softmax",
     "name": "Softmax",
     "line": "A tiny language model learns to spell you. Every letter is as tall as the model is sure.",
-    "tone": "#ff4c9a"
+    "tone": "#ff4c9a",
+    "tag": "updated"
   }
 ]
