@@ -12,8 +12,8 @@ function run(seed, dirt = 0, time = 9) {
 module.exports = { run };
 if (require.main === module) {
   const say = r => `first swing ${r.first.toFixed(1)}, second ${r.second.toFixed(1)}, then ${r.under.toFixed(2)}, within 1 degree after ${r.rest1.toFixed(2)} s, half a degree after ${r.rest05.toFixed(2)} s, school over ${r.over.toFixed(2)} s, worst mark of the exam ${r.worst.toFixed(3)} degrees`;
-  const page = run(13); console.log("the page:", say(page)); chart("school", [{ label: "page", r: page }]);
-  for (const d of [1e-12, 1e-9, 1e-6, 1e-4]) console.log("dirt", d, say(run(13, d)));
+  const page = run(17); console.log("the page:", say(page)); chart("school", [{ label: "page", r: page }]);
+  for (const d of [1e-12, 1e-9, 1e-6, 1e-4]) console.log("dirt", d, say(run(17, d)));
   const n = +process.argv[2] || 12, all = Array.from({ length: n }, (_, i) => run(100 + i)), sorted = k => all.map(r => r[k]).sort((a, b) => a - b);
   for (const k of ["rest1", "rest05", "second", "under", "worst"]) { const v = sorted(k); console.log(`${n} other seeds, ${k}: ${v[0].toFixed(2)} / ${v[n >> 1].toFixed(2)} / ${v[n - 1].toFixed(2)}`); }
   console.log("exams passed (1 degree):", all.filter(r => r.worst < 1).length, "of", n);

@@ -43,6 +43,20 @@ const FLIGHT = (() => {
     s[0] = a * l; s[1] = b * l; s[2] = c * l;
   }
 
+  // ---------- An aileron roll by the book: nose up first, then the stick over, all the way round. Near level the hand takes the stick
+  // back with the angle that is left, and the network, which has the elevator all the time, takes over by and by.
+  const ease = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const roll = (s, way, stick, up, wait = 0) => ({ way, stick, up, wait, gone: 0, end: 2 * Math.PI - way * bank(s) }); // wait: seconds of pulling first
+  const nose = r => r && r.gone < 1.9 ? r.up * ease(1.6, .4, r.wait) : 0;
+  // Changes the hands u and tells how long they take; 0 when the roll is over.
+  function around(r, s, u, dt) {
+    if ((r.wait -= dt) >= 0) return YOKE;
+    r.gone += r.way * s[3] * dt;
+    const left = r.gone < r.end - 1.7 ? 180 : -r.way * bank(s) * 180 / Math.PI, hand = ease(6, 20, left);
+    u[0] += hand * (r.way * r.stick * Math.min(1, left / 75) - u[0]);
+    return left < 6 ? 0 : YOKE - .14 * hand;
+  }
+
   // ---------- Lessons: fly a while, then follow the error back through every step, control and neuron, and correct every weight.
   const T = 90, DT = .05;
   function trainer(w, rand, batch = 20) {
@@ -51,7 +65,7 @@ const FLIGHT = (() => {
     const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
     let lessons = 0;
     // What a good flight is: small angle to the wanted attitude, unhurried controls, no needless rate.
-    const COST = { angle: 1, soft: .3, nose: .6, rate: .3, pitchRate: .5, hand: .05, pull: .08 };
+    const COST = { angle: 1, soft: .3, nose: .6, rate: .4, pitchRate: .5, hand: .05, pull: .08 };
     function flight() {
       const any = rand() < .5, s = attitude(any ? (rand() * 2 - 1) * Math.PI : gauss() * .4, any ? gauss() * .5 : gauss() * .12);
       s[3] = Math.max(-2, Math.min(2, gauss() * (any ? 1 : .4))); s[4] = gauss() * .12; s[5] = gauss() * .05; s[6] = Math.max(-1, Math.min(1, gauss() * .5)); s[7] = Math.max(-1, Math.min(1, gauss() * .3));
@@ -116,16 +130,16 @@ const FLIGHT = (() => {
 
   // ---------- School. The student overcorrects. Its lessons start late and gently, so that one sees it get better from swing to swing;
   // once it holds the horizon it goes on learning until it can come home from anywhere.
-  const STUDENT = [-.05,-1.025,-.263,-.549,.272,0,-.602,-.128,-.488,-.013,.01,-.743,-.142,0,1.395,.331,-.168,-.005,-.003,.914,-.001,0,-1.795,.078,-.147,.068,.001,.807,.02,0,-1.326,.004,.005,-.928,-.322,.229,.033,0,1.548,-.012,-.03,-.105,-2.517,-.85,-.061,0,-1.514,.019,-.009,-.247,1.467,.639,-.075,0,1.405,.063,-.073,1.08,.241,.556,.124,0,.72,-.123,-4.661,-.001,-.004,-.001,1.169,0,.004,2.498,.063,-.02,.003,-.02,.991,0,.483,-1.505,.157,.017,-2.102,.731,.18,0,1.507,.27,4.438,.005,-.002,.004,1.092,0,.007,3.045,-.158,0,-1.991,.765,-.201,0,1.212,-.272,-.116,.077,.002,.551,-.334,0,-1.043,.373,-.046,-.045,-.006,-.093,-.904,0,.666,1.195,-.032,-.004,-.002,.012,-1.103,0,.001,1.889];
-  const SPARE = [-.733,-.324,-1.288,.026,-.236,-.046,-.257,-2.102,-.403,-.373,-.078,-.785,.366,.028,1.433,.45,-.222,.47,.022,.775,.142,-.033,-1.597,.096,-.172,.604,.04,.653,.112,-.039,-1.266,.163,.027,-1.788,.025,.669,-.049,.027,2.178,.164,.046,-1.203,-2.032,.759,-.197,.179,-1.758,-.375,-.58,-.142,.911,.025,-.569,.068,.984,-1.545,-.881,.837,1.548,-.241,.163,.097,.571,-1.493,-2.842,.07,.759,-.018,.39,.1,-.353,2.171,.168,-.905,-.002,.706,.514,-.028,1.044,-1.034,.268,.967,-2.147,-1.122,.091,.006,1.683,1.049,2.179,-.002,-.712,-.051,-.686,-.014,.258,2.892,-.842,.803,-1.939,-.763,-.089,-.086,1.214,-1.517,.026,.783,.01,.048,-.207,-.035,-1.141,-.086,.084,-1.032,.028,.948,-.539,.081,1.283,.429,-.876,-.151,.027,.207,-.354,-.069,-.023,1.66]; // a pilot that was trained before, for devices that are too slow
-  const LESSONS = 720, FROM = 1.41, LEVEL = 3.53, FIRST = 191;
-  function school(seed = 13) {
+  const STUDENT = [-.05,-1.025,-.263,-.549,.272,0,-.499,-.128,-.488,-.013,.01,-.743,-.142,0,1.1564,.331,-.168,-.005,-.003,.914,-.001,0,-1.488,.078,-.147,.068,.001,.807,.02,0,-1.0991,.004,.005,-.928,-.322,.229,.033,0,1.2832,-.012,-.03,-.105,-2.517,-.85,-.061,0,-1.2551,.019,-.009,-.247,1.467,.639,-.075,0,1.1647,.063,-.073,1.08,.241,.556,.124,0,.5969,-.123,-4.661,-.001,-.004,-.001,1.169,0,.0033,2.498,.063,-.02,.003,-.02,.991,0,.4003,-1.505,.157,.017,-2.102,.731,.18,0,1.2492,.27,4.438,.005,-.002,.004,1.092,0,.0058,3.045,-.158,0,-1.991,.765,-.201,0,1.0047,-.272,-.116,.077,.002,.551,-.334,0,-.8646,.373,-.046,-.045,-.006,-.093,-.904,0,.552,1.195,-.032,-.004,-.002,.012,-1.103,0,.0008,1.889];
+  const SPARE = [-.763,-.31,-1.305,.095,-.13,-.009,-.21,-2.029,-.3,-.392,-.206,-1.02,.341,-.072,1.149,.298,-.215,.437,.012,.668,.158,-.01,-1.213,.181,-.193,.567,.011,.496,.106,-.024,-.912,.11,.125,-2.01,.055,.906,-.081,-.154,2.194,.297,.114,-1.246,-1.909,1.351,-.193,.039,-1.664,-.274,-.564,-.062,.914,.177,-.402,-.003,.789,-1.165,-.917,.847,1.755,-.507,.175,.112,.637,-1.1,-2.742,.055,.819,-.004,.377,.075,-.252,2.086,.257,-.965,.005,.589,.433,-.082,.837,-.971,.008,1.107,-2.3,-1.416,.235,.317,1.491,.843,1.936,.018,-.824,-.036,-.577,-.018,.276,3.031,-.706,.703,-1.785,-.854,-.121,.075,.918,-1.404,-.041,.789,-.037,-.047,-.193,.024,-.68,-.087,.156,-1.239,.068,.74,-.62,-.031,1.181,.144,-.682,-.37,-.03,.299,-.251,-.079,-.065,1.187]; // a pilot that was trained before, for devices that are too slow
+  const LESSONS = 720, FIRST = 170, FROM = 1.1995, PACE = 76.756, LEVEL = FROM + FIRST / PACE, PEAK = .013798;
+  function school(seed = 17) {
     const w = Float64Array.from(STUDENT), teacher = trainer(w, dice(seed), 16); let n = 0;
-    const rate = () => n < FIRST ? Math.min(.0144, 5e-5 * Math.exp(n / 28)) : .0144 * (1 - (n - FIRST) / (LESSONS - FIRST)) + .0008;
+    const rate = () => n < FIRST ? Math.min(PEAK, .00005909 * Math.exp(n / 49.01)) : PEAK * (1 - (n - FIRST) / (LESSONS - FIRST)) + .0008;
     return {
       w, get lessons() { return n; },
-      // Takes all lessons that are due after t seconds of flight. True once there are none left.
-      attend(t) { const due = Math.min(LESSONS, t < FROM ? 0 : t < LEVEL ? 90 * (t - FROM) : FIRST + 120 * (t - LEVEL)); while (n < due) { teacher.lesson(rate()); n++; } return n >= LESSONS; },
+      // Takes the lessons that are due after t seconds of flight. The later ones may wait when time is up. True once there are none left.
+      attend(t, stop = Infinity) { const due = Math.min(LESSONS, t < FROM ? 0 : t < LEVEL ? PACE * (t - FROM) : FIRST + 200 * (t - LEVEL)); while (n < due && (n < FIRST || performance.now() < stop)) { teacher.lesson(rate()); n++; } return n >= LESSONS; },
     };
   }
   // The exam: how many degrees are left, six seconds after an upset? One flight a call, so that it never costs more than a blink.
@@ -137,15 +151,15 @@ const FLIGHT = (() => {
   }
 
   // Light turbulence, as a roll rate and an angle of attack. The noise passes two slow filters, so the horizon breathes and never jitters.
-  const PACE = [.8, .6], SIZE = [.24, .1];
+  const SPEED = [.8, .6], SIZE = [.15, .09];
   function wind(rand) {
     const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()), a = new Float64Array(4);
     return (dt, force) => {
-      for (let i = 0; i < 2; i++) { a[i + 2] += -PACE[i] * a[i + 2] * dt + Math.sqrt(2 * PACE[i] * dt) * gauss(); a[i] += PACE[i] * (force * SIZE[i] * a[i + 2] - a[i]) * dt; }
+      for (let i = 0; i < 2; i++) { a[i + 2] += -SPEED[i] * a[i + 2] * dt + Math.sqrt(2 * SPEED[i] * dt) * gauss(); a[i] += SPEED[i] * (force * SIZE[i] * a[i + 2] - a[i]) * dt; }
       return a;
     };
   }
 
-  return { N, NH, NI, T, level, attitude, bank, pitch, think, step, trainer, school, exam, FLIGHTS, SPARE, wind };
+  return { N, NH, NI, T, level, attitude, bank, pitch, think, step, roll, nose, around, trainer, school, exam, dice, FLIGHTS, SPARE, wind };
 })();
 if (typeof module !== "undefined") module.exports = FLIGHT;

@@ -1,5 +1,5 @@
 /* Three inks. Sky and earth belong to the world and trade places along the horizon; orange is whatever is bolted to the airplane. */
-:root { --sky: #a6dbf0; --earth: #561f0e; --orange: #ff7426; --side: 6.1vw; --foot: max(16px, 3.3vw); }
+:root { --sky: #8bd4f4; --earth: #561f0e; --orange: #ff7426; --side: 6.1vw; --foot: max(16px, 3.3vw); }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
 
 /* Without scripts: the same poster, level, in a heavy system face. Its letters change ink on the horizon too. */

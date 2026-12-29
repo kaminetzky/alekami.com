@@ -17,11 +17,11 @@ function wild(w, n = 300) {
 function early(at, way = 1) {
   const school = F.school(), s = F.attitude(20 * D, 0); s[7] = .1; let roll = null, last = 0, low = 0, high = 0, once = 0, t = 0;
   while (t < at + 12) {
-    t += STEP; school.attend(t); if (!roll && !once && t >= at) { roll = { way, gone: 0, end: 2 * Math.PI - way * F.bank(s) - 30 * D }; once = t; }
-    let lag; F.think(school.w, s, 0, X, H, U, roll && roll.gone < 1.9 ? .276 : 0); if (roll) { U[0] = way; lag = .06; roll.gone += way * s[3] * STEP; if (roll.gone > roll.end) roll = null; }
+    t += STEP; school.attend(t); if (!roll && !once && t >= at) { roll = F.roll(s, way, 1, .276); once = t; }
+    let lag; F.think(school.w, s, 0, X, H, U, F.nose(roll)); if (roll) { lag = F.around(roll, s, U, STEP) || undefined; if (!lag) roll = null; }
     F.step(s, U[0], U[1], STEP, 0, 0, lag); if (once) { low = Math.min(low, F.pitch(s) / D); high = Math.max(high, F.pitch(s) / D); if (err(s) > 2) last = t; }
   }
   return `flick ${way > 0 ? "right" : "left "} at ${at.toFixed(1)} s: nose ${low.toFixed(0)} to ${high.toFixed(0)} degrees, level again ${(last - at).toFixed(2)} s later`;
 }
-console.log("the page's pilot:", wild(run(13).w)); console.log("the spare pilot: ", wild(Float64Array.from(F.SPARE)));
+console.log("the page's pilot:", wild(run(17).w)); console.log("the spare pilot: ", wild(Float64Array.from(F.SPARE)));
 for (const at of [.3, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8]) console.log(early(at), " ", early(at, -1));
